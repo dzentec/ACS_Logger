@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Open MQTT ($0) Settings</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Local Telemetry</span>
+        <h2 class="demo-panel__title">Open MQTT ($0)</h2>
+        <p class="demo-panel__desc">Free forever local MQTT broker integration for Home Assistant, Zabbix, Node-RED, or EMQX.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>5. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>6. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="network" href="network.html"><span>7. Network &amp; NTP</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="mqtt" href="mqtt.html"><span>8. MQTT Broker ($0)</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="ota" href="ota.html"><span>9. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger MQTT Settings">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:50</span>
+        <span class="phone-notch__pill"></span>
+        <span>MQTT · TLS 1.3</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__left">
+          <a href="network.html" class="appbar__back" aria-label="Back to Network">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </a>
+          <div class="appbar__titles">
+            <h1 class="appbar__title">Open MQTT ($0)</h1>
+            <p class="appbar__subtitle" id="mqtt-device-sub">PL-NET-1.0_SN849102</p>
+          </div>
+        </div>
+        <span class="pill pill--configured">Free Forever</span>
+      </header>
+
+      <div class="screen-scroll">
+        <section class="card" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:14px;font-weight:700;">Enable MQTT Publisher</div>
+            <div style="font-size:12px;color:var(--text-secondary);">Zero cloud lock-in · Local LAN/Wi-Fi</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="mqtt-enable" />
+            <span class="toggle__track"></span>
+          </label>
+        </section>
+
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+            <div class="field">
+              <label class="field__label" for="mqtt-host">Broker Host / IP</label>
+              <input id="mqtt-host" class="input" type="text" style="font-family:var(--font-mono);" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="mqtt-port">Port</label>
+              <input id="mqtt-port" class="input" type="text" inputmode="numeric" pattern="[0-9]*" style="font-family:var(--font-mono);" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label class="field__label" for="mqtt-user">Username</label>
+              <input id="mqtt-user" class="input" type="text" style="font-family:var(--font-mono);" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="mqtt-pass">Password</label>
+              <input id="mqtt-pass" class="input" type="password" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="mqtt-topic">Topic Prefix</label>
+            <input id="mqtt-topic" class="input" type="text" style="font-family:var(--font-mono);" />
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:600;">Heartbeat Interval</span>
+            <div class="demo-btn-group" id="mqtt-int-pills">
+              <button type="button" class="pill pill--button" data-int="60s">60s</button>
+              <button type="button" class="pill pill--button" data-int="5m">5m</button>
+              <button type="button" class="pill pill--button" data-int="15m">15m</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="list-group">
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">TLS 1.3 Encryption</div>
+              <div class="list-row__sub">Verify broker CA certificate</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="mqtt-tls" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Retain Last State</div>
+              <div class="list-row__sub">Keep latest telemetry on broker</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="mqtt-retain" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">LWT (status: offline)</div>
+              <div class="list-row__sub">Publish disconnect on power loss</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="mqtt-lwt" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn btn--primary btn--full" id="save-mqtt-btn">Save MQTT Config</button>
+          <button type="button" class="btn btn--secondary btn--full" id="test-mqtt-btn">Test Broker Publish</button>
+        </div>
+      </div>
+
+      <div class="toast toast--no-nav" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+        const m = s.mqtt;
+
+        document.getElementById('mqtt-device-sub').textContent = (device.customName || device.modelSerial) + ' · ' + device.modelSerial;
+        document.getElementById('mqtt-enable').checked = s.alerts.mqttEnabled;
+        document.getElementById('mqtt-host').value = m.host;
+        document.getElementById('mqtt-port').value = m.port;
+        document.getElementById('mqtt-user').value = m.username;
+        document.getElementById('mqtt-pass').value = m.password;
+        document.getElementById('mqtt-topic').value = m.topicPrefix;
+        document.getElementById('mqtt-tls').checked = m.tls;
+        document.getElementById('mqtt-retain').checked = m.retain;
+        document.getElementById('mqtt-lwt').checked = m.lwt;
+
+        document.querySelectorAll('#mqtt-int-pills [data-int]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.int === m.intervalSec);
+        });
+      }
+
+      document.querySelectorAll('#mqtt-int-pills [data-int]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const s = PSUStore.loadState();
+          s.mqtt.intervalSec = b.dataset.int;
+          PSUStore.saveState(s);
+          render(s);
+        });
+      });
+
+      document.getElementById('save-mqtt-btn').addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        s.alerts.mqttEnabled = document.getElementById('mqtt-enable').checked;
+        s.mqtt.host = document.getElementById('mqtt-host').value.trim() || s.mqtt.host;
+        s.mqtt.port = Number(document.getElementById('mqtt-port').value) || 8883;
+        s.mqtt.username = document.getElementById('mqtt-user').value.trim();
+        s.mqtt.password = document.getElementById('mqtt-pass').value;
+        s.mqtt.topicPrefix = document.getElementById('mqtt-topic').value.trim() || 'psulogger/';
+        s.mqtt.tls = document.getElementById('mqtt-tls').checked;
+        s.mqtt.retain = document.getElementById('mqtt-retain').checked;
+        s.mqtt.lwt = document.getElementById('mqtt-lwt').checked;
+        PSUStore.saveState(s);
+        PSUStore.showToast('MQTT configuration saved');
+      });
+
+      document.getElementById('test-mqtt-btn').addEventListener('click', () => {
+        const host = document.getElementById('mqtt-host').value.trim();
+        const port = document.getElementById('mqtt-port').value;
+        PSUStore.showToast(`Published test payload to ${host}:${port} (QoS 1 OK)`);
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('mqtt');
+      render();
+    })();
+  </script>
+</body>
+</html>

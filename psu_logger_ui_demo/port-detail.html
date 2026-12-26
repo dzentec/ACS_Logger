@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Live Port Telemetry &amp; Settings</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">Live Port View</h2>
+        <p class="demo-panel__desc">Watch the real-time waveform react to cabinet events while adjusting this port's thresholds.</p>
+        <div class="demo-btn-group" id="demo-scenario-group">
+          <button type="button" class="demo-chip is-active" data-scenario="normal">Normal</button>
+          <button type="button" class="demo-chip" data-scenario="facp">FACP Fire</button>
+          <button type="button" class="demo-chip" data-scenario="sag">AC Sag</button>
+          <button type="button" class="demo-chip" data-scenario="lastgasp">Last-Gasp</button>
+        </div>
+        <div class="demo-btn-group" style="margin-top:10px;">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Switch Port</span>
+        <nav class="demo-nav-links" aria-label="Channel shortcuts">
+          <a class="demo-nav-link" href="port-detail.html?ch=pwr"><span>PWR IN (Orange)</span><span>→</span></a>
+          <a class="demo-nav-link" href="port-detail.html?ch=bat"><span>BAT MON (Green)</span><span>→</span></a>
+          <a class="demo-nav-link" href="port-detail.html?ch=lock"><span>LOCK SENSE (Yellow)</span><span>→</span></a>
+          <a class="demo-nav-link" href="port-detail.html?ch=ac"><span>AC MON CT (Blue)</span><span>→</span></a>
+          <a class="demo-nav-link" href="port-detail.html?ch=relay"><span>RELAY IN (Black)</span><span>→</span></a>
+          <a class="demo-nav-link" href="port-detail.html?ch=temp"><span>TEMP &amp; TAMPER</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger Live Port Detail">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:45</span>
+        <span class="phone-notch__pill"></span>
+        <span>10 Hz Live</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__left">
+          <a href="dashboard.html" class="appbar__back" aria-label="Back to Monitor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </a>
+          <div class="appbar__titles">
+            <h1 class="appbar__title" id="port-title">PWR IN</h1>
+            <p class="appbar__subtitle" id="port-pins">Orange 2-pin · VDC, GND</p>
+          </div>
+        </div>
+        <span class="pill pill--configured" id="port-status-pill">LIVE</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Live Real-Time Chart Card -->
+        <section class="card" id="chart-card" style="display:flex;flex-direction:column;gap:10px;border-left:3px solid var(--accent-pwr);">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Live Reading</div>
+              <div id="live-reading" style="font-family:var(--font-mono);font-size:24px;font-weight:700;margin-top:2px;">13.6 V</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="pill pill--button is-active" data-tf="10s">10s</button>
+              <button type="button" class="pill pill--button" data-tf="1m">1m</button>
+              <button type="button" class="pill pill--button" id="pause-btn">Pause</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:10px 10px 6px;">
+            <svg viewBox="0 0 300 100" width="100%" height="100" id="live-svg" role="img" aria-label="Real-time port waveform">
+              <line x1="0" y1="25" x2="300" y2="25" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />
+              <line x1="0" y1="50" x2="300" y2="50" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3" />
+              <line x1="0" y1="75" x2="300" y2="75" stroke="rgba(239,68,68,0.35)" stroke-dasharray="4 3" />
+              <polygon id="live-area" fill="#F97316" opacity="0.14" points="" />
+              <polyline id="live-line" fill="none" stroke="#F97316" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="" />
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px;">
+              <span id="x-start">-10s</span>
+              <span id="x-mid">-5s</span>
+              <span>Now</span>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:2px;">
+            <div style="background:var(--bg-input);border-radius:8px;padding:6px 8px;">
+              <div style="font-size:10px;color:var(--text-muted);">MIN</div>
+              <div id="stat-min" style="font-family:var(--font-mono);font-size:13px;font-weight:700;">13.4 V</div>
+            </div>
+            <div style="background:var(--bg-input);border-radius:8px;padding:6px 8px;">
+              <div style="font-size:10px;color:var(--text-muted);">AVG</div>
+              <div id="stat-avg" style="font-family:var(--font-mono);font-size:13px;font-weight:700;">13.6 V</div>
+            </div>
+            <div style="background:var(--bg-input);border-radius:8px;padding:6px 8px;">
+              <div style="font-size:10px;color:var(--text-muted);">MAX</div>
+              <div id="stat-max" style="font-family:var(--font-mono);font-size:13px;font-weight:700;">13.7 V</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Port-Specific Settings -->
+        <h2 class="section-title">Port Settings</h2>
+        <section class="card" id="port-settings-card" style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Populated dynamically for the active channel -->
+        </section>
+
+        <!-- Black-Box Capture Settings (Per-Port) -->
+        <h2 class="section-title">Black-Box Capture (This Port)</h2>
+        <div class="list-group">
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Trigger Pre-Fault Dump</div>
+              <div class="list-row__sub">Record snapshot on port fault</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="bb-port-trigger" checked />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">10 Hz Transient Burst</div>
+              <div class="list-row__sub">Capture 2s high-res waveform</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="bb-port-10hz" checked />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Pre-Fault Window</div>
+              <div class="list-row__sub">History saved before trigger</div>
+            </div>
+            <div class="demo-btn-group" id="bb-win-pills">
+              <button type="button" class="pill pill--button is-active" data-win="30s">30s</button>
+              <button type="button" class="pill pill--button" data-win="60s">60s</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--primary btn--full" id="save-port-btn">Save Port Settings</button>
+      </div>
+
+      <div class="toast toast--no-nav" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const CHANNELS = {
+        pwr: {
+          title: 'PWR IN',
+          pins: 'Orange 2-pin · VDC, GND (5–48V DC)',
+          color: '#F97316',
+          unit: 'V',
+          minScale: 0,
+          maxScale: 30
+        },
+        bat: {
+          title: 'BAT MON',
+          pins: 'Green 2-pin · B+, GND (Parallel Tap)',
+          color: '#10B981',
+          unit: 'V',
+          minScale: 8,
+          maxScale: 29
+        },
+        lock: {
+          title: 'LOCK SENSE',
+          pins: 'Yellow 2-pin · LOCK+, LOCK- (Isolated 0–30V AC/DC)',
+          color: '#EAB308',
+          unit: 'V',
+          minScale: 0,
+          maxScale: 28
+        },
+        ac: {
+          title: 'AC MON CT',
+          pins: 'Blue 2-pin · CT+, CT- (External Split-Core)',
+          color: '#3B82F6',
+          unit: 'A',
+          minScale: 0,
+          maxScale: 2.0
+        },
+        relay: {
+          title: 'RELAY IN',
+          pins: 'Black 3-pin · AC, BAT, COM (Form-C / 2.2 kΩ)',
+          color: '#94A3B8',
+          unit: 'kΩ',
+          minScale: 0,
+          maxScale: 5.0
+        },
+        temp: {
+          title: 'TEMP & TAMPER',
+          pins: 'Internal NTC + Cabinet Door Switch',
+          color: '#A855F7',
+          unit: '°C',
+          minScale: 10,
+          maxScale: 70
+        }
+      };
+
+      const ch = new URLSearchParams(location.search).get('ch') || 'pwr';
+      const meta = CHANNELS[ch] || CHANNELS.pwr;
+
+      let paused = false;
+      let tf = '10s';
+      let series = [];
+
+      document.getElementById('port-title').textContent = meta.title;
+      document.getElementById('port-pins').textContent = meta.pins;
+      document.getElementById('chart-card').style.borderLeftColor = meta.color;
+      document.getElementById('live-line').setAttribute('stroke', meta.color);
+      document.getElementById('live-area').setAttribute('fill', meta.color);
+
+      function getBaseNumeric(state) {
+        const t = PSUStore.getScenarioTelemetry(state);
+        if (ch === 'pwr') return parseFloat(t.pwr.value) || 13.6;
+        if (ch === 'bat') return parseFloat(t.bat.value) || 13.4;
+        if (ch === 'lock') return parseFloat(t.lock.value) || 12.1;
+        if (ch === 'ac') return parseFloat(t.ac.value) || 0;
+        if (ch === 'relay') return state.scenario === 'facp' ? 4.8 : (state.scenario === 'lastgasp' ? 0.0 : 2.2);
+        return parseFloat(t.temp.value) || 31.4;
+      }
+
+      function initSeries(state) {
+        const base = getBaseNumeric(state);
+        series = Array.from({ length: 28 }, (_, i) => {
+          const jitter = (Math.sin(i * 0.7) * 0.02 * (base || 1));
+          return Math.max(0, +(base + jitter).toFixed(2));
+        });
+      }
+
+      function drawChart() {
+        if (!series.length) return;
+        const minS = meta.minScale;
+        const maxS = meta.maxScale;
+        const pts = series.map((v, idx) => {
+          const x = (idx / (series.length - 1)) * 300;
+          const clamped = Math.max(minS, Math.min(maxS, v));
+          const y = 92 - ((clamped - minS) / (maxS - minS || 1)) * 80;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        document.getElementById('live-line').setAttribute('points', pts.join(' '));
+        document.getElementById('live-area').setAttribute('points', `0,98 ${pts.join(' ')} 300,98`);
+
+        const minV = Math.min(...series).toFixed(ch === 'ac' ? 2 : 1);
+        const maxV = Math.max(...series).toFixed(ch === 'ac' ? 2 : 1);
+        const avgV = (series.reduce((a, b) => a + b, 0) / series.length).toFixed(ch === 'ac' ? 2 : 1);
+        const latest = series[series.length - 1].toFixed(ch === 'ac' ? 2 : 1);
+
+        document.getElementById('live-reading').textContent = `${latest} ${meta.unit}`;
+        document.getElementById('stat-min').textContent = `${minV} ${meta.unit}`;
+        document.getElementById('stat-avg').textContent = `${avgV} ${meta.unit}`;
+        document.getElementById('stat-max').textContent = `${maxV} ${meta.unit}`;
+      }
+
+      function renderSettings(state) {
+        const inp = state.inputs;
+        const container = document.getElementById('port-settings-card');
+
+        if (ch === 'pwr') {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-pwr-nom">Nominal Voltage</label>
+              <select id="cfg-pwr-nom" class="input">
+                <option value="12V DC" ${inp.pwrNominal === '12V DC' ? 'selected' : ''}>12V DC</option>
+                <option value="24V DC" ${inp.pwrNominal === '24V DC' ? 'selected' : ''}>24V DC</option>
+                <option value="48V DC" ${inp.pwrNominal === '48V DC' ? 'selected' : ''}>48V DC</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cfg-pwr-cut">Under-Voltage Cutoff</label>
+              <input id="cfg-pwr-cut" class="input" type="text" value="${PSUStore.escapeHtml(inp.pwrLowCutoff)}" style="font-family:var(--font-mono);" />
+            </div>
+          `;
+        } else if (ch === 'bat') {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-bat-chem">Battery Bank</label>
+              <select id="cfg-bat-chem" class="input">
+                <option value="12V SLA" ${inp.batChemistry === '12V SLA' ? 'selected' : ''}>12V SLA (1×12V)</option>
+                <option value="24V SLA" ${inp.batChemistry === '24V SLA' ? 'selected' : ''}>24V SLA (2×12V)</option>
+                <option value="Disabled" ${inp.batChemistry === 'Disabled' ? 'selected' : ''}>Disabled</option>
+              </select>
+            </div>
+            <div class="list-row" style="padding:4px 0;border:none;">
+              <div>
+                <div class="list-row__title">SOH dV/dt Predictive Alert</div>
+                <div class="list-row__sub">Estimate battery wear on AC dips</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="cfg-bat-soh" ${inp.batSohDvDt ? 'checked' : ''} /><span class="toggle__track"></span></label>
+            </div>
+          `;
+        } else if (ch === 'lock') {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-lock-mode">Lock Topology Mode</label>
+              <select id="cfg-lock-mode" class="input">
+                <option value="Always-On" ${inp.lockMode === 'Always-On' ? 'selected' : ''}>Always-On Bus / ACM8 Input</option>
+                <option value="Fail-Safe" ${inp.lockMode === 'Fail-Safe' ? 'selected' : ''}>Fail-Safe Maglock (12/24V Idle)</option>
+                <option value="Fail-Secure" ${inp.lockMode === 'Fail-Secure' ? 'selected' : ''}>Fail-Secure Strike (0V Idle)</option>
+              </select>
+            </div>
+            <div class="list-row" style="padding:4px 0;border:none;">
+              <div>
+                <div class="list-row__title">Auto DC / 24VAC RMS</div>
+                <div class="list-row__sub">Polarity-agnostic differential sense</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="cfg-lock-acdc" ${inp.lockAutoAcDc ? 'checked' : ''} /><span class="toggle__track"></span></label>
+            </div>
+            <div class="list-row" style="padding:4px 0;border:none;">
+              <div>
+                <div class="list-row__title">FACP / PTC 0V Hold-Off (10s)</div>
+                <div class="list-row__sub">Ignore normal door unlock pulses</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="cfg-lock-facp" ${inp.facpHoldOff ? 'checked' : ''} /><span class="toggle__track"></span></label>
+            </div>
+          `;
+        } else if (ch === 'ac') {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-ac-thresh">AC Loss Current Threshold</label>
+              <input id="cfg-ac-thresh" class="input" type="text" value="${PSUStore.escapeHtml(inp.acCtThreshold)}" style="font-family:var(--font-mono);" />
+            </div>
+            <button type="button" class="btn btn--secondary btn--full" id="cfg-ct-zero">Calibrate Zero-Load Offset</button>
+          `;
+          document.getElementById('cfg-ct-zero').addEventListener('click', () => PSUStore.showToast('CT zero offset calibrated (0.02 A)'));
+        } else if (ch === 'relay') {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-relay-type">Form-C Polarity</label>
+              <select id="cfg-relay-type" class="input">
+                <option value="NC" ${inp.relayType === 'NC' ? 'selected' : ''}>NC (Alarm on Open)</option>
+                <option value="NO" ${inp.relayType === 'NO' ? 'selected' : ''}>NO (Alarm on Close)</option>
+              </select>
+            </div>
+            <div class="list-row" style="padding:4px 0;border:none;">
+              <div>
+                <div class="list-row__title">2.2 kΩ EOL Supervision</div>
+                <div class="list-row__sub">Detect Open / Short wire tamper</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="cfg-relay-eol" ${inp.relayEol2k2 ? 'checked' : ''} /><span class="toggle__track"></span></label>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="field">
+              <label class="field__label" for="cfg-temp-hi">Cabinet High-Temp Critical</label>
+              <input id="cfg-temp-hi" class="input" type="text" value="${PSUStore.escapeHtml(inp.tempHighLimit)}" style="font-family:var(--font-mono);" />
+            </div>
+            <div class="list-row" style="padding:4px 0;border:none;">
+              <div>
+                <div class="list-row__title">Cabinet Tamper Switch</div>
+                <div class="list-row__sub">Correlate door open with AC/Lock events</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="cfg-tamper" ${inp.tamperEnabled ? 'checked' : ''} /><span class="toggle__track"></span></label>
+            </div>
+          `;
+        }
+      }
+
+      function renderAll(state) {
+        const s = state || PSUStore.loadState();
+        const t = PSUStore.getScenarioTelemetry(s);
+        const pill = document.getElementById('port-status-pill');
+        pill.textContent = t.bannerLevel === 'ok' ? 'LIVE' : t.bannerLevel.toUpperCase();
+        pill.className = 'pill ' + (t.bannerLevel === 'ok' ? 'pill--configured' : (t.bannerLevel === 'warn' ? 'pill--warn' : 'pill--alert'));
+        initSeries(s);
+        drawChart();
+        renderSettings(s);
+        const bbCfg = (s.portBlackBox && s.portBlackBox[ch]) || { trigger: true, burst10hz: true, window: '30s' };
+        document.getElementById('bb-port-trigger').checked = bbCfg.trigger;
+        document.getElementById('bb-port-10hz').checked = bbCfg.burst10hz;
+        document.querySelectorAll('#bb-win-pills [data-win]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.win === bbCfg.window);
+        });
+      }
+
+      document.querySelectorAll('#bb-win-pills [data-win]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = PSUStore.loadState();
+          s.portBlackBox = s.portBlackBox || {};
+          s.portBlackBox[ch] = s.portBlackBox[ch] || { trigger: true, burst10hz: true, window: '30s' };
+          s.portBlackBox[ch].window = btn.dataset.win;
+          PSUStore.saveState(s);
+          renderAll(s);
+        });
+      });
+
+      document.querySelectorAll('[data-tf]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tf = btn.dataset.tf;
+          document.querySelectorAll('[data-tf]').forEach((b) => b.classList.toggle('is-active', b.dataset.tf === tf));
+          document.getElementById('x-start').textContent = tf === '10s' ? '-10s' : '-1m';
+          document.getElementById('x-mid').textContent = tf === '10s' ? '-5s' : '-30s';
+        });
+      });
+
+      document.getElementById('pause-btn').addEventListener('click', (e) => {
+        paused = !paused;
+        e.target.textContent = paused ? 'Resume' : 'Pause';
+        e.target.classList.toggle('is-active', paused);
+      });
+
+      document.getElementById('save-port-btn').addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        if (ch === 'pwr') {
+          s.inputs.pwrNominal = document.getElementById('cfg-pwr-nom').value;
+          s.inputs.pwrLowCutoff = document.getElementById('cfg-pwr-cut').value;
+        } else if (ch === 'bat') {
+          s.inputs.batChemistry = document.getElementById('cfg-bat-chem').value;
+          s.inputs.batSohDvDt = document.getElementById('cfg-bat-soh').checked;
+        } else if (ch === 'lock') {
+          s.inputs.lockMode = document.getElementById('cfg-lock-mode').value;
+          s.inputs.lockAutoAcDc = document.getElementById('cfg-lock-acdc').checked;
+          s.inputs.facpHoldOff = document.getElementById('cfg-lock-facp').checked;
+        } else if (ch === 'ac') {
+          s.inputs.acCtThreshold = document.getElementById('cfg-ac-thresh').value;
+        } else if (ch === 'relay') {
+          s.inputs.relayType = document.getElementById('cfg-relay-type').value;
+          s.inputs.relayEol2k2 = document.getElementById('cfg-relay-eol').checked;
+        } else {
+          s.inputs.tempHighLimit = document.getElementById('cfg-temp-hi').value;
+          s.inputs.tamperEnabled = document.getElementById('cfg-tamper').checked;
+        }
+        s.portBlackBox = s.portBlackBox || {};
+        s.portBlackBox[ch] = {
+          ...(s.portBlackBox[ch] || { window: '30s' }),
+          trigger: document.getElementById('bb-port-trigger').checked,
+          burst10hz: document.getElementById('bb-port-10hz').checked
+        };
+        PSUStore.saveState(s);
+        PSUStore.showToast(`${meta.title} settings saved`);
+      });
+
+      setInterval(() => {
+        if (paused) return;
+        const base = getBaseNumeric(PSUStore.loadState());
+        const delta = (Math.random() - 0.5) * 0.03 * (base || 1);
+        series.push(Math.max(0, +(base + delta).toFixed(2)));
+        if (series.length > 28) series.shift();
+        drawChart();
+      }, 850);
+
+      window.onStoreUpdate = renderAll;
+      PSUStore.bindCommonSidebar('dashboard');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

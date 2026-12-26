@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>PSULogger — 项目执行摘要 v2.0（供 Faseen 评估）</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  :root {
+    --teal: #0b6e78; --cyan: #15a3b0; --cyan-soft: #e6f6f8;
+    --green: #16a34a; --amber: #d97706; --red: #dc2626;
+    --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #dbe4ea; --surface: #f4f8fa;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    color: var(--ink); background: #fff; font-size: 8.5pt; line-height: 1.42;
+  }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; padding: 10mm 13mm 12mm; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+  .foot { position: absolute; bottom: 5mm; left: 13mm; right: 13mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; }
+  .hero-header { background: linear-gradient(135deg, #0a1419 0%, #102a34 100%); color: #fff; border-radius: 8px; padding: 10px 14px; margin-bottom: 7px; border-left: 5px solid var(--cyan); }
+  .hero-badge { font-size: 6.8pt; letter-spacing: 0.1em; color: #5eead4; font-weight: 700; margin-bottom: 2px; }
+  .hero-title { font-size: 17.5pt; font-weight: 800; margin: 0 0 3px; color: #fff; }
+  .hero-sub { font-size: 8.2pt; color: #cbd5e1; margin: 0 0 5px; }
+  .hero-meta { font-size: 7pt; color: #94a3b8; display: flex; flex-wrap: wrap; gap: 14px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 7px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--teal); border-radius: 5px; padding: 6px 8px; }
+  .kpi .kl { font-size: 6.5pt; color: var(--muted); font-weight: 700; }
+  .kpi .kv { font-size: 14pt; font-weight: 800; color: var(--ink); line-height: 1.15; margin: 1px 0; }
+  .kpi .ks { font-size: 6.7pt; color: var(--ink-2); }
+  .sec-head { display: flex; align-items: baseline; gap: 7px; border-bottom: 1.5px solid var(--ink); padding-bottom: 2.5px; margin: 6px 0 5px; }
+  .sec-num { font-family: Consolas, monospace; font-size: 9.2pt; font-weight: 700; color: var(--teal); }
+  .sec-title { font-size: 10.8pt; font-weight: 800; margin: 0; color: var(--ink); }
+  .hw-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 9px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px; margin-bottom: 6px; }
+  .hw-photo { width: 100%; max-height: 58mm; object-fit: cover; display: block; border-radius: 5px; border: 1px solid #cbd5e1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 5.5px 7.5px; }
+  .card.soft { background: var(--surface); }
+  .card.info { border-top: 3px solid var(--cyan); }
+  .card.pass { border-top: 3px solid var(--green); }
+  .card.warn { border-top: 3px solid var(--amber); }
+  .card.fail { border-top: 3px solid var(--red); }
+  .card .ctag { font-size: 6.4pt; font-weight: 700; color: var(--teal); margin-bottom: 2px; }
+  .card h4 { margin: 0 0 2px; font-size: 8.6pt; font-weight: 700; color: var(--ink); }
+  .card p { margin: 0; font-size: 7.4pt; color: var(--ink-2); line-height: 1.36; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.3pt; margin: 4px 0 6px; }
+  th, td { border: 1px solid var(--line); padding: 4px 5.5px; vertical-align: top; text-align: left; }
+  th { background: #0f2530; color: #fff; font-size: 6.8pt; font-weight: 700; }
+  tr:nth-child(even) td { background: #f8fbfc; }
+  td.hl { background: var(--cyan-soft) !important; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 7pt; background: #eef3f6; border: 1px solid #d7e1e7; border-radius: 3px; padding: 0 2.5px; }
+  .pill { display: inline-block; font-size: 6.1pt; font-weight: 700; padding: 1px 4px; border-radius: 3px; }
+  .p-org { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .p-grn { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .p-blk { background: #1e293b; color: #f8fafc; border: 1px solid #0f172a; }
+  .p-blu { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .p-yel { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .callout { background: var(--cyan-soft); border: 1px solid #b6e3e8; border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 9px; margin: 5px 0; font-size: 7.4pt; color: var(--ink-2); }
+  .wf-bar { display: grid; grid-template-columns: 25fr 30fr 14fr 10fr; border-radius: 5px; overflow: hidden; border: 1px solid #cbd5e1; font-size: 7.2pt; text-align: center; margin: 5px 0; }
+  .wf-bar > div { padding: 7px 4px; }
+  p { margin: 0 0 4px; color: var(--ink-2); font-size: 7.8pt; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="hero-header">
+    <div class="hero-badge">项目执行摘要 · 供合作伙伴评估（v2.0 硬件外观与 11 针端口更新）</div>
+    <h1 class="hero-title">PSULogger（门禁电源网络监测模块）</h1>
+    <p class="hero-sub">型号 <code>PL-NET-1.0</code> · 即插即用 <code>EAP-3D4 / EAP-5D5Q</code> 网络监测模块 · 11 针可插拔端子（含隔离 <code>LOCK SENSE</code>）+ 低压 CT + 开放 MQTT API + 可选 Mini-SaaS</p>
+    <div class="hero-meta">
+      <span><strong>目标合作伙伴：</strong>Faseen（OEM / 制造 / R&amp;D）</span>
+      <span><strong>潜在美国渠道：</strong>ENFORCER（SECO-LARM）及双层分销</span>
+      <span><strong>试产周期：</strong>2–4 个月</span>
+      <span><strong>日期：</strong>2026年12月 · v2.0</span>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kl">美国建议零售价（MSRP）</div><div class="kv">$79</div><div class="ks">成交价 $69（对标 Altronix $129–$349）</div></div>
+    <div class="kpi"><div class="kl">试点到岸成本（Landed）</div><div class="kv">~$24–26</div><div class="ks">1,000–3,000 台规模；批发价 $55</div></div>
+    <div class="kpi"><div class="kl">合规认证要求</div><div class="kv">FCC Part 15</div><div class="ks">板上无高压 220V；无需 UL 294</div></div>
+    <div class="kpi"><div class="kl">可选 SaaS 毛利率</div><div class="kv">80%+</div><div class="ks">轻量化云端 · Faseen 分成比例 TBD</div></div>
+  </div>
+
+  <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">硬件外观与 11 针可插拔端子定义（PL-NET-1.0）</h2></div>
+  <div class="hw-grid">
+    <img class="hw-photo" src="Gemini_Generated_Image_a8f2bbcd951f65f4.jpeg" alt="PSULogger PL-NET-1.0 工业外观渲染图">
+    <div>
+      <p><strong>紧凑机柜挂耳设计：</strong>磨砂黑工业外壳，自带两侧安装耳与钥匙孔，可直接螺丝固定于 <code>EAP-3D4 / EAP-5D5Q</code> 铁箱内部。板上<strong>无 110/220V 高压端子</strong>，无内置锂电池。</p>
+      <p><strong>5 颗高亮度状态灯：</strong><code>PWR</code>（绿·电源）、<code>LAN</code>（绿·以太网）、<code>Wi-Fi</code>（琥珀）、<code>MQTT</code>（蓝·云端）、<code>FAULT</code>（红·告警），配备蜂鸣器与 <code>SETUP</code> 按键。</p>
+      <p><strong>非侵入式 + USB-C 掉电保底：</strong>绝不串接电锁回路；市电与蓄电池全失时仍可通过 <code>USB-C BACKUP / PWR</code> 发送最后一条“掉电告警”。</p>
+      <p style="font-size:7pt;color:var(--muted);">丝印：<code>MODEL PL-NET-1.0 | DESIGNED FOR FASEEN</code> · <code>INPUT: 5-48V DC | BACKUP: USB-C</code></p>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:10%;">方位</th><th style="width:15%;">端口标识</th><th style="width:21%;">端子颜色 / 规格</th><th style="width:16%;">引脚定义</th><th style="width:38%;">电气功能说明（5.0 mm 可插拔端子）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>顶部</strong></td><td><code>PWR IN</code></td><td><span class="pill p-org">橙色</span> 2P, 5.0 mm</td><td><code>VDC, GND</code></td><td><code>5–48V DC</code> 供电输入 + <strong>母线电压监测</strong>（防反接二极管前取样）。</td></tr>
+      <tr><td><strong>顶部</strong></td><td><code>BAT MON</code></td><td><span class="pill p-grn">绿色</span> 2P, 5.0 mm</td><td><code>B+, GND</code></td><td><strong>并联</strong>监测蓄电池电压（浮充/跌落/SOH，不切断电池回路）。</td></tr>
+      <tr><td><strong>顶部</strong></td><td><code>LOCK SENSE</code></td><td><span class="pill p-yel">黄色</span> 2P, 5.0 mm</td><td><code>LOCK+, LOCK-</code></td><td><strong>并联差分隔离 <code>0–30V AC/DC</code></strong> 锁电源监测（与 <code>GND</code> 隔离防地环路）；自动识别 <code>12/24V DC</code> 与 <code>24V AC</code>，监测美国分体式门禁电源 <code>ACM8 PTC</code> 熔断、<code>FACP</code> 断开及电锁压降。</td></tr>
+      <tr><td><strong>顶部</strong></td><td><code>AC MON CT</code></td><td><span class="pill p-blu">蓝色</span> 2P, 5.0 mm</td><td><code>CT+, CT-</code></td><td>低压外接<strong>开合式 CT 互感器</strong>接口（卡在 110/220V 火线上，板上零高压）。</td></tr>
+      <tr><td><strong>底部</strong></td><td><code>LAN 10/100</code></td><td>内凹 RJ45 网口</td><td>非 PoE 以太网</td><td><code>W5500</code> 10/100 有线网口，满足禁用 Wi-Fi 的企业机房 IT 规范。</td></tr>
+      <tr><td><strong>底部</strong></td><td><code>USB-C BACKUP</code></td><td>内凹 USB Type-C</td><td>5V 供电 / 数据</td><td>备用供电（保证掉电最后告警）+ 本地调试与固件升级。</td></tr>
+      <tr><td><strong>底部</strong></td><td><code>RELAY IN</code></td><td><span class="pill p-blk">黑色</span> 3P, 5.0 mm</td><td><code>AC, BAT, COM</code></td><td><strong>干接点输入</strong>：读取 <code>EAP-3D4/5D5Q</code> 的 Form-C 故障继电器（兼容 <code>2.2 kΩ</code> EOL）。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">解决什么核心痛点？（美国市场现状）</h2></div>
+  <div class="grid-2">
+    <div class="card warn"><div class="ctag">痛点 01 · 盲目出车</div><h4>昂贵的上门排查成本</h4><p>运维人员无远程告警，跑遍全城后往往发现只是空开跳闸、瞬间电网跌落或蓄电池老化。</p></div>
+    <div class="card fail"><div class="ctag">痛点 02 · 隐性锁具/保险丝故障</div><h4>电流异常无人察觉</h4><p>磁力锁卡阻/短路导致电流飙升，或保险丝熔断导致电流骤降，直到门打不开才被客户投诉。</p></div>
+    <div class="card info"><div class="ctag">痛点 03 · 蓄电池提前失效</div><h4>高温闷箱损耗蓄电池</h4><p>密闭金属箱内长期高温会在真实停电前几个月悄然报废 SLA 蓄电池，缺少温升与健康度监测。</p></div>
+    <div class="card soft"><div class="ctag">痛点 04 · 缺乏事后取证</div><h4>读卡器重启无法定责</h4><p>没有历史电压波形与跌落记录，安装商无法证明是市电闪断、电锁浪涌还是接线故障所致。</p></div>
+  </div>
+  <div class="foot"><span>PSULogger · 项目执行摘要 v2.0（PL-NET-1.0 · 供 Faseen 评估）</span><span>第 1 页 / 共 3 页</span></div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">核心功能与本地取证能力（Phase 1 MVP）</h2></div>
+  <table>
+    <thead><tr><th style="width:17%;">监测域</th><th style="width:43%;">实时检测与采样（RAM 10 Hz 高速轮询）</th><th style="width:40%;">本地存储 / 告警推送（MQTT, SNMP, SaaS）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>AC / DC 与锁电源</strong></td><td><code>AC Fail</code> 干接点（<code>RELAY IN</code>）、<code>V_BUS</code>（<code>PWR IN</code>）、<code>LOCK SENSE</code> 差分隔离 <code>V_LOCK</code>（<code>0–30V AC/DC</code>，10 Hz RAM 轮询）。</td><td>带时间戳跌落记录（50–200 ms 电锁压降）、<code>ACM8 PTC</code> 熔断、<code>FACP</code> 断开及 AC 断电告警。</td></tr>
+      <tr><td><strong>AC 进线电流</strong></td><td><code>AC MON CT</code> 外接低压开合式 CT 互感器，非侵入监测 110/220V 供电电流。</td><td>市电通断确认、过载与电流骤降（空开跳闸/电源异常）告警。</td></tr>
+      <tr><td><strong>蓄电池与机箱</strong></td><td><code>BAT MON</code> 并联电压、<code>Battery Fail</code> 继电器、箱内温度（NTC）及可选防拆接点。</td><td>电池欠压/失效、停电时 SOH 压降速率、过温与机箱打开告警。</td></tr>
+      <tr><td><strong>模块自检与存储</strong></td><td>运行时间、LAN/Wi-Fi 状态、精确重启原因（欠压/看门狗/上电/OTA）+ 签名 OTA 回滚。</td><td>2 MB LittleFS 存 6–8 个月历史（每 5 分钟 ~24B）+ 故障前 30 秒黑匣子快照（1s）。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">可选云端 Mini-SaaS 订阅服务（Faseen 持续利润分成）</h2></div>
+  <p>为消除分销商“强制月费”的顾虑，<strong>Open MQTT API、SNMP v2c 与本地 Web-UI 永久免费</strong>。同时为不愿自建服务器的中小集成商提供轻量化 Mini-SaaS 订阅：</p>
+  <div class="grid-3" style="margin:5px 0 6px;">
+    <div class="card warn"><div class="ctag">SaaS 能力 01</div><h4>托管邮件告警</h4><p>无需配置 SMTP 或担心 465/587 端口被封，自带防风暴冷却与每日健康摘要。</p></div>
+    <div class="card warn"><div class="ctag">SaaS 能力 02</div><h4>Webhooks 对接</h4><p>故障/恢复 JSON 推送至 Slack、Teams、PagerDuty、ConnectWise、ServiceNow 或 Zapier。</p></div>
+    <div class="card warn"><div class="ctag">SaaS 能力 03</div><h4>mTLS 反向隧道</h4><p>设备主动发起双向 TLS 隧道，工程师免 VPN、免端口映射远程打开本地 Web-UI。</p></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:22%;">订阅档位</th><th style="width:16%;">活跃监测点数</th><th style="width:20%;">象征性零售价</th><th style="width:42%;">商业价值与 Faseen 分成说明</th></tr></thead>
+    <tbody>
+      <tr><td><strong>自托管（开放 API）</strong></td><td>不限</td><td><strong>$0 / 月</strong></td><td>MQTT / SNMP / Web-UI 永久免费，零锁定。</td></tr>
+      <tr><td><strong>Starter 入门版</strong></td><td>最多 10 点</td><td>~$9 – $15 / 月</td><td>~$1.00–$1.50/点 · 含邮件、Webhook、mTLS。</td></tr>
+      <tr><td><strong>Integrator 集成商版</strong></td><td>最多 50 点</td><td>~$39 – $49 / 月</td><td>~$0.80–$1.00/点 · 无状态架构，80%+ 软件毛利。</td></tr>
+      <tr><td><strong>Fleet 车队版</strong></td><td>最多 250 点</td><td>~$149 – $199 / 月</td><td>~$0.60–$0.80/点 · Faseen 持续分成比例 TBD。</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <strong>订阅分成机会（供 Faseen 评估）：</strong>即使 80–85% 客户免费自托管，仅 15–20% 选配云端订阅也能产生高毛利持续收益：部署 5,000 台时年收入约 <strong>$9,000–$18,000/年</strong>，15,000 台时约 <strong>$27,000–$54,000/年</strong>。具体分成比例与结算方式为 <strong>TBD（待协商）</strong>。
+  </div>
+
+  <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">美国市场硬件价格阶梯（最高至 $79 MSRP）</h2></div>
+  <div class="wf-bar">
+    <div style="background:#1e293b; color:#fff;"><strong>~$24–26</strong><br><span style="font-size:6.3pt;">到岸成本 (30–33%)</span></div>
+    <div style="background:#16a34a; color:#fff;"><strong>+$29–31 供应端毛利池</strong><br><span style="font-size:6.3pt;">占批发价 52.7–56.4%（扣TBD前）</span></div>
+    <div style="background:#15a3b0; color:#061317;"><strong>+$14</strong><br><span style="font-size:6.3pt;">分销商 (20.3%)</span></div>
+    <div style="background:#e2e8f0; color:#0f172a;"><strong>+$10</strong><br><span style="font-size:6.3pt;">缓冲 (12.7%)</span></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:27%;">价格层级</th><th style="width:19%;">目标金额（USD）</th><th style="width:17%;">占比 / 毛利率</th><th style="width:37%;">说明与渠道作用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1. 目标到岸成本（Landed）</strong></td><td>~$24.00 – $26.00</td><td>30.4% – 32.9%</td><td>1k–3k 试点规模（含 W5500/ESP32-S3/5.0mm端子/外壳）。</td></tr>
+      <tr><td><strong>2. 供应端毛利池</strong></td><td>+$29.00 – $31.00</td><td>52.7% – 56.4%</td><td>占批发价比例；扣除待定 NRE/版税/运营费用前。</td></tr>
+      <tr><td><strong>3. 美国批发价（Wholesale）</strong></td><td>$55.00</td><td>69.6% MSRP</td><td>面向 ADI / Wesco / JMAC / Alarmax 及 ENFORCER 等渠道。</td></tr>
+      <tr><td><strong>4. 美国分销商毛利</strong></td><td>+$14.00</td><td>20.3% Street</td><td>保障主流分销商约 20% 健康动销毛利。</td></tr>
+      <tr><td><strong>5. 目标成交价（Street）</strong></td><td>$69.00</td><td>87.3% MSRP</td><td>比 Altronix LINQT2/LINQ2 低约 46–60%，极易搭售。</td></tr>
+      <tr><td><strong>6. MSRP 缓冲空间</strong></td><td>+$10.00</td><td>12.7% off MSRP</td><td>预留给 EAP-5D5Q + PSULogger 捆绑促销。</td></tr>
+      <tr><td><strong>7. 建议零售价（MSRP）</strong></td><td><strong>$79.00</strong></td><td><strong>100.0%</strong></td><td>美国商用目录公开标价上限。</td></tr>
+    </tbody>
+  </table>
+  <div class="foot"><span>PSULogger · 项目执行摘要 v2.0（PL-NET-1.0 · 供 Faseen 评估）</span><span>第 2 页 / 共 3 页</span></div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="top-bar"></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">竞品价格对比（美国市场）</h2></div>
+  <table>
+    <thead><tr><th style="width:24%;">对比项</th><th style="width:15%;">Altronix LINQT2</th><th style="width:15%;">Altronix LINQ2</th><th style="width:16%;">Altronix LINQ8ACM</th><th style="width:14%;">LifeSafety NL4</th><th style="width:16%;">PSULogger</th></tr></thead>
+    <tbody>
+      <tr><td><strong>美国成交价</strong></td><td>$129.00</td><td>$167.21</td><td>$349.00</td><td>$654.00</td><td class="hl">$69 / $79 MSRP</td></tr>
+      <tr><td><strong>Wi-Fi + USB-C 保底</strong></td><td>无</td><td>无</td><td>无</td><td>无</td><td class="hl">有</td></tr>
+      <tr><td><strong>AC MON CT 互感器</strong></td><td>无</td><td>无</td><td>无</td><td>企业版</td><td class="hl">有（低压接口）</td></tr>
+      <tr><td><strong>独立锁电源监测 (LOCK SENSE)</strong></td><td>无</td><td>仅限 2 台 Altronix</td><td>有（内置 8 路）</td><td>企业版</td><td class="hl">有（0–30V AC/DC）</td></tr>
+      <tr><td><strong>免费开放 MQTT API</strong></td><td>无</td><td>无</td><td>无</td><td>无</td><td class="hl">有（零锁定）</td></tr>
+      <tr><td><strong>mTLS 隧道 / 订阅</strong></td><td>无</td><td>无</td><td>无</td><td>企业版</td><td class="hl">可选 Mini-SaaS</td></tr>
+      <tr><td><strong>合规范围</strong></td><td>UL Listed</td><td>UL Listed</td><td>UL Listed</td><td>UL / Ent.</td><td class="hl">仅 FCC Part 15</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">ACS 与 CCTV 电源兼容性（美国分销商 Top-3 机型）</h2></div>
+  <table>
+    <thead><tr><th style="width:15%;">应用领域</th><th style="width:36%;">美国主流渠道热销 Top-3 机型</th><th style="width:16%;">输出 / 参考价</th><th style="width:33%;">PSULogger 兼容性</th></tr></thead>
+    <tbody>
+      <tr><td><strong>门禁 ACS</strong></td><td>Altronix eFlow4NB/6NB · <code>AL600ULACM/ACM8</code> · FlexPower · <strong>ENFORCER EAP-3D4/5D5Q</strong></td><td>12/24V AC/DC ($175–$255)</td><td class="hl">100% 即插即用（双路 <code>PWR IN</code> + <code>LOCK SENSE</code> 分体锁电源监测、2.2 kΩ EOL 与 CT）</td></tr>
+      <tr><td><strong>监控 CCTV (DC)</strong></td><td>Altronix SAV9D / SAV18D（9/18 路）</td><td>12V DC @ 5A ($160–$245)</td><td>100% 即插即用（母线跌落、过温、AC CT）</td></tr>
+      <tr><td><strong>监控 CCTV (AC)</strong></td><td>Altronix ALTV248（8 路）· ALTV2416（16 路）</td><td>24/28V AC ($120–$310)</td><td>支持外接 CT 测交流电流（24V AC 供电 TBD）</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">年度硬件销量毛利池测算（扣除待定费用前）</h2></div>
+  <table>
+    <thead><tr><th style="width:27%;">年度硬件销量</th><th style="width:18%;">批发收入（@$55）</th><th style="width:19%;">毛利池（按 ~$25 成本）</th><th style="width:36%;">战略价值</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1,000 台（试点搭售）</strong></td><td>$55,000</td><td>~$30,000</td><td>验证市场与 EAP 现有存量改造需求</td></tr>
+      <tr><td><strong>3,000 台（目录常规款）</strong></td><td>$165,000</td><td>~$90,000</td><td>有效填补 Altronix LINQ2 价格缺口</td></tr>
+      <tr><td><strong>10,000 台（标准标配搭售）</strong></td><td>$550,000</td><td>~$300,000</td><td>拉动主电源（EAP-5D5Q）出货 + 叠加 SaaS</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:6.9pt;color:var(--muted);">*上述毛利池未扣除 NRE、单台版税/授权费、FCC Part 15 认证（约 $5k–$7k）及运营费用；相关商务分配均待双方协商确定。</p>
+
+  <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-title">待定技术/商务事项（TBD）与下一步建议</h2></div>
+  <table>
+    <thead><tr><th style="width:26%;">待定事项（TBD）</th><th style="width:74%;">需与 Faseen 对齐的核心内容</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PCB 前硬件 TBD</strong></td><td>确认端子间距（<code>5.0 mm</code> vs <code>5.08 mm</code>）、CT 规格（<code>0–50 mA</code> vs <code>0–1V AC</code>）、<code>2.2 kΩ</code> EOL 检测、<code>LOCK SENSE</code> 差分隔离 <code>0–30V AC/DC</code> 分压（48V 浪涌保护，与 <code>GND</code> 隔离）、Tamper/NTC 排针与 <code>24V AC</code> 选配。</td></tr>
+      <tr><td><strong>Faseen Mini-SaaS 利润分成</strong></td><td>可选云端订阅产生的持续净利润（或毛收入）的具体分成比例与结算周期。</td></tr>
+      <tr><td><strong>NRE 研发费用与里程碑</strong></td><td>硬件原型、固件/Web-UI/MQTT/SNMP、厂测包及可选 Mini-SaaS 后端的分工与费用。</td></tr>
+      <tr><td><strong>单台版税 / 授权与 IP</strong></td><td>固定单台授权费或回收方案、模具/PCB/固件/云端 IP 归属、独家区域、MOQ、EXW/FOB/DDP 及 SLA。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3" style="margin-top:7px;">
+    <div class="card info"><div class="ctag">STEP 01 · 对齐会议</div><h4>技术与 SaaS 分成沟通</h4><p>确认 <code>PL-NET-1.0</code> 11 针规格与 CT / LOCK SENSE 参数、$79 MSRP 阶梯与 Faseen 订阅分成意向。</p></div>
+    <div class="card warn"><div class="ctag">STEP 02 · 样机实测</div><h4>EAP-5D5Q 联调验证</h4><p>接入真实电源箱，演示 MQTT 实时遥测、Form-C 继电器、CT 与掉电告警。</p></div>
+    <div class="card pass"><div class="ctag">STEP 03 · 试产与渠道</div><h4>DFM、FCC 与美国拓展</h4><p>敲定 TBD 商务条款，启动 2–4 个月试产并推进美国渠道合作（含 ENFORCER）。</p></div>
+  </div>
+
+  <div class="callout" style="margin-top:8px;">
+    <strong>配套文档清单（v2.0）：</strong><code>PSULogger_Project_Vision_Faseen_v2.pdf</code> · <code>PSULogger_BRD_Faseen_v2.pdf</code> · <code>PSULogger_Executive_Summary_ZH_Faseen_v2.pdf</code> · <code>PSULogger_Port_Spec_v1.md</code> · <code>pitch.md</code> · <code>Gemini_Generated_Image_a8f2bbcd951f65f4.jpeg</code>
+  </div>
+  <div class="foot"><span>PSULogger · 项目执行摘要 v2.0（PL-NET-1.0 · 供 Faseen 评估）</span><span>第 3 页 / 共 3 页</span></div>
+</section>
+
+</body>
+</html>

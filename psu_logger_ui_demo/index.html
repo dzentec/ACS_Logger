@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Device Scan &amp; BLE Connect</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <!-- External Demo Controls -->
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Discovery State</span>
+        <h2 class="demo-panel__title">Connection Simulator</h2>
+        <p class="demo-panel__desc">Test BLE / mDNS scan, handshake, or out-of-range states for <span class="mono">PL-NET-1.0</span>.</p>
+        <div class="demo-btn-group" id="ble-sim-group">
+          <button type="button" class="demo-chip is-active" data-ble="found">Found</button>
+          <button type="button" class="demo-chip" data-ble="scanning">Scanning</button>
+          <button type="button" class="demo-chip" data-ble="empty">Not Found</button>
+        </div>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link is-active" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>4. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>5. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="ota" href="ota.html"><span>6. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Mobile Phone Frame (375x760) -->
+    <main class="phone-frame" aria-label="PSULogger Mobile App">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:41</span>
+        <span class="phone-notch__pill"></span>
+        <span>BLE · LAN</span>
+      </div>
+
+      <!-- Persistent Hardware Header -->
+      <header class="appbar" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <div style="display: flex; align-items: baseline; gap: 8px; min-width: 0;">
+            <span style="font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-primary);" id="hdr-sn">PL-NET-1.0_SN849102</span>
+            <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-muted);" id="hdr-rssi">-54 dBm</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary);">
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent-green);"></span>PWR</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent-cyan);"></span>LAN</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent-amber);"></span>MQTT</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span class="pill pill--configured">BLE · mDNS</span>
+          <span class="pill pill--factory" id="hdr-mode-badge">BLACK-BOX 10 Hz</span>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <div class="status-banner status-banner--info" id="ble-banner" role="status">
+          <div class="status-banner__lead">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="status-banner__text" id="ble-banner-text">PL-NET-1.0_SN849102 found · Ready to connect</span>
+          </div>
+          <span class="pill" id="ble-rssi-pill">-54 dBm</span>
+        </div>
+
+        <!-- Radar BLE/mDNS Scan & Connect (Borderless, Centered) -->
+        <section style="margin: auto 0; background: transparent; border: none; box-shadow: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+          <div class="radar-box" style="background: transparent; border: none; padding: 12px 0;">
+            <div class="radar-rings" aria-hidden="true">
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__circle"></div>
+              <div class="radar-rings__core">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/>
+                </svg>
+              </div>
+            </div>
+            <div id="unit-info">
+              <div style="font-size: 17px; font-weight: 700;">Lobby_ACS_EAP5D5Q</div>
+              <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 3px;">
+                PL-NET-1.0_SN849102 · v1.0.4
+              </div>
+            </div>
+          </div>
+
+          <!-- Unit Selector Pill Row (when multiple PSULogger units are found) -->
+          <div id="unit-picker-wrap" style="width: 100%; max-width: 280px;">
+            <select id="unit-select" class="input" style="font-family: var(--font-mono); font-size: 11px; text-align: center;" aria-label="Select discovered PSULogger unit"></select>
+          </div>
+        </section>
+
+        <!-- Connection Handshake Log (Visible during emulation) -->
+        <section class="card" id="ble-log-card" style="display:none; flex-direction:column; gap:6px; padding: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">BLE / mDNS Handshake</span>
+            <span id="ble-step-pct" style="font-family:var(--font-mono); font-size:11px; color:var(--accent-cyan);">0%</span>
+          </div>
+          <div id="ble-log-text" style="font-family:var(--font-mono); font-size:11px; color:var(--text-secondary);">Idle</div>
+        </section>
+      </div>
+
+      <!-- Fixed Bottom Action Footer -->
+      <div style="flex-shrink: 0; padding: 12px 14px; border-top: 1px solid var(--border-subtle); background: rgba(18, 24, 33, 0.96); display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;">
+          <button type="button" id="btn-scan" class="btn btn--secondary">
+            Scan BLE
+          </button>
+          <button type="button" id="btn-connect" class="btn btn--primary">
+            Connect →
+          </button>
+        </div>
+
+        <button type="button" id="btn-locate" class="btn btn--secondary btn--full">
+          Locate Unit (Beep 3× &amp; Flash LEDs)
+        </button>
+      </div>
+
+      <div class="toast" id="app-toast" style="bottom: 128px;" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const scanBtn = document.getElementById('btn-scan');
+      const connectBtn = document.getElementById('btn-connect');
+      const locateBtn = document.getElementById('btn-locate');
+      const banner = document.getElementById('ble-banner');
+      const bannerText = document.getElementById('ble-banner-text');
+      const rssiPill = document.getElementById('ble-rssi-pill');
+      const unitInfo = document.getElementById('unit-info');
+      const unitSelect = document.getElementById('unit-select');
+      const unitPickerWrap = document.getElementById('unit-picker-wrap');
+      const hdrSn = document.getElementById('hdr-sn');
+      const hdrRssi = document.getElementById('hdr-rssi');
+      const logCard = document.getElementById('ble-log-card');
+      const logText = document.getElementById('ble-log-text');
+      const stepPct = document.getElementById('ble-step-pct');
+
+      let busy = false;
+      let currentMode = 'found';
+
+      function populateSelector(state) {
+        unitSelect.innerHTML = state.devices.map((d) => {
+          const label = d.customName ? `${d.customName} (${d.modelSerial})` : `${d.modelSerial} [FACTORY]`;
+          const selected = d.id === state.activeUnitId ? 'selected' : '';
+          return `<option value="${PSUStore.escapeHtml(d.id)}" ${selected}>${PSUStore.escapeHtml(label)}</option>`;
+        }).join('');
+      }
+
+      function setBleState(mode) {
+        currentMode = mode;
+        const state = PSUStore.loadState();
+        const active = PSUStore.getActiveDevice(state);
+
+        document.querySelectorAll('#ble-sim-group [data-ble]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.ble === mode);
+        });
+
+        hdrSn.textContent = active.modelSerial;
+        hdrRssi.textContent = `${active.rssi} dBm`;
+
+        if (mode === 'scanning') {
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = 'Scanning BLE & mDNS (_psulogger._tcp)…';
+          rssiPill.textContent = 'SCAN';
+          rssiPill.className = 'pill pill--configured';
+          unitInfo.innerHTML = '<div style="font-size:16px;font-weight:700;">Scanning for PSULogger…</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-top:3px;">Listening for BLE &amp; LAN beacons</div>';
+          unitPickerWrap.style.display = 'none';
+          connectBtn.disabled = true;
+          locateBtn.disabled = true;
+        } else if (mode === 'empty') {
+          banner.className = 'status-banner status-banner--warn';
+          bannerText.textContent = 'No PSULogger units in range';
+          rssiPill.textContent = 'OFFLINE';
+          rssiPill.className = 'pill pill--factory';
+          unitInfo.innerHTML = '<div style="font-size:16px;font-weight:700;">No Units in Range</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-top:3px;">Verify 12–24V on PWR IN or USB-C, then tap Scan BLE</div>';
+          unitPickerWrap.style.display = 'none';
+          connectBtn.disabled = true;
+          locateBtn.disabled = true;
+        } else {
+          const title = active.customName || active.modelSerial;
+          const badge = active.status === 'factory' ? 'Factory Default' : active.ip;
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = `${active.modelSerial} found · Ready to connect`;
+          rssiPill.textContent = `${active.rssi} dBm`;
+          rssiPill.className = 'pill pill--configured';
+          unitInfo.innerHTML = `<div style="font-size:17px;font-weight:700;">${PSUStore.escapeHtml(title)}</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);margin-top:3px;">${PSUStore.escapeHtml(active.firmware)} · ${PSUStore.escapeHtml(badge)}</div>`;
+          unitPickerWrap.style.display = 'block';
+          connectBtn.disabled = false;
+          locateBtn.disabled = false;
+        }
+      }
+
+      unitSelect.addEventListener('change', (e) => {
+        const state = PSUStore.loadState();
+        state.activeUnitId = e.target.value;
+        PSUStore.saveState(state);
+        setBleState('found');
+      });
+
+      document.querySelectorAll('#ble-sim-group [data-ble]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (busy) return;
+          setBleState(btn.dataset.ble);
+        });
+      });
+
+      scanBtn.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning…';
+        logCard.style.display = 'none';
+        setBleState('scanning');
+
+        setTimeout(() => {
+          busy = false;
+          scanBtn.disabled = false;
+          scanBtn.textContent = 'Scan BLE';
+          const state = PSUStore.loadState();
+          populateSelector(state);
+          setBleState('found');
+          PSUStore.showToast(`Discovered ${state.devices.length} PSULogger units`);
+        }, 1100);
+      });
+
+      connectBtn.addEventListener('click', () => {
+        if (busy) return;
+        busy = true;
+        scanBtn.disabled = true;
+        connectBtn.disabled = true;
+        locateBtn.disabled = true;
+        logCard.style.display = 'flex';
+
+        const state = PSUStore.loadState();
+        const active = PSUStore.getActiveDevice(state);
+        const targetPage = active.status === 'factory' ? 'setup-credentials.html' : 'dashboard.html';
+        const nextHint = active.status === 'factory'
+          ? 'Factory unit · Opening credential setup'
+          : 'Authenticated · Opening Monitor';
+
+        const steps = [
+          { pct: '30%', msg: `Opening BLE GATT link to ${active.modelSerial}…`, text: 'Connecting…', delay: 420 },
+          { pct: '70%', msg: 'Verifying device session & TLS profile…', text: 'Authenticating…', delay: 460 },
+          { pct: '100%', msg: nextHint, text: 'Connected!', delay: 420 }
+        ];
+
+        let i = 0;
+        function next() {
+          if (i >= steps.length) {
+            window.location.href = targetPage;
+            return;
+          }
+          const st = steps[i++];
+          stepPct.textContent = st.pct;
+          logText.textContent = st.msg;
+          connectBtn.textContent = st.text;
+          bannerText.textContent = st.msg;
+          if (i === steps.length) {
+            banner.className = 'status-banner status-banner--ok';
+          }
+          setTimeout(next, st.delay);
+        }
+        next();
+      });
+
+      locateBtn.addEventListener('click', () => {
+        const active = PSUStore.getActiveDevice(PSUStore.loadState());
+        PSUStore.showToast(`Sent Locate: 3× Buzzer + LED Flash on ${active.modelSerial}`);
+      });
+
+      window.onStoreUpdate = function () {
+        const state = PSUStore.loadState();
+        populateSelector(state);
+        setBleState(currentMode);
+      };
+
+      PSUStore.bindCommonSidebar('scan');
+      populateSelector(PSUStore.loadState());
+      setBleState('found');
+    })();
+  </script>
+</body>
+</html>

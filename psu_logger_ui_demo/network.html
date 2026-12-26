@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Network &amp; Time Settings</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Connectivity</span>
+        <h2 class="demo-panel__title">Network &amp; NTP</h2>
+        <p class="demo-panel__desc">Configure W5500 Ethernet (DHCP/Static), Wi-Fi commissioning mode, and NTP time sync for forensic timestamps.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>5. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>6. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="network" href="network.html"><span>7. Network &amp; NTP</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="mqtt" href="mqtt.html"><span>8. MQTT Broker ($0)</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="ota" href="ota.html"><span>9. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger Network Settings">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:49</span>
+        <span class="phone-notch__pill"></span>
+        <span>W5500 · Wi-Fi</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__titles">
+          <h1 class="appbar__title">Network &amp; Cloud</h1>
+          <p class="appbar__subtitle" id="net-device-sub">PL-NET-1.0_SN849102</p>
+        </div>
+        <span class="pill pill--configured">100M Full</span>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- LAN W5500 -->
+        <h2 class="section-title">Wired LAN (W5500 · Non-PoE)</h2>
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:600;">IP Assignment</span>
+            <div class="demo-btn-group" id="ip-mode-pills">
+              <button type="button" class="pill pill--button" data-ipmode="DHCP">DHCP</button>
+              <button type="button" class="pill pill--button" data-ipmode="Static">Static IP</button>
+            </div>
+          </div>
+
+          <div id="static-fields" style="display:none;flex-direction:column;gap:10px;">
+            <div class="field">
+              <label class="field__label" for="net-ip">IP Address</label>
+              <input id="net-ip" class="input" type="text" style="font-family:var(--font-mono);" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field">
+                <label class="field__label" for="net-subnet">Subnet Mask</label>
+                <input id="net-subnet" class="input" type="text" style="font-family:var(--font-mono);" />
+              </div>
+              <div class="field">
+                <label class="field__label" for="net-gw">Gateway</label>
+                <input id="net-gw" class="input" type="text" style="font-family:var(--font-mono);" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="net-dns">DNS Server</label>
+              <input id="net-dns" class="input" type="text" style="font-family:var(--font-mono);" />
+            </div>
+          </div>
+
+          <div id="dhcp-summary" style="font-size:12px;color:var(--text-secondary);font-family:var(--font-mono);line-height:1.5;">
+            Assigned: 10.14.22.41<br />MAC: A4:CF:12:84:91:02
+          </div>
+        </section>
+
+        <!-- Wi-Fi -->
+        <h2 class="section-title">Wi-Fi Interface</h2>
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="demo-btn-group" id="wifi-mode-pills">
+            <button type="button" class="pill pill--button" data-wifimode="Off">Off (LAN Only)</button>
+            <button type="button" class="pill pill--button" data-wifimode="STA">STA</button>
+            <button type="button" class="pill pill--button" data-wifimode="STA + AP">STA + AP</button>
+          </div>
+
+          <div id="wifi-fields" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="field">
+              <label class="field__label" for="wifi-ssid">Wi-Fi SSID</label>
+              <input id="wifi-ssid" class="input" type="text" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="wifi-pass">Wi-Fi Password</label>
+              <input id="wifi-pass" class="input" type="password" />
+            </div>
+          </div>
+        </section>
+
+        <!-- NTP & Timezone -->
+        <h2 class="section-title">Time &amp; Forensic NTP</h2>
+        <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field">
+            <label class="field__label" for="ntp-server">Primary NTP Server</label>
+            <input id="ntp-server" class="input" type="text" style="font-family:var(--font-mono);" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="ntp-tz">Timezone</label>
+            <select id="ntp-tz" class="input">
+              <option value="America/New_York (EST)">America/New_York (EST/EDT)</option>
+              <option value="America/Chicago (CST)">America/Chicago (CST/CDT)</option>
+              <option value="America/Los_Angeles (PST)">America/Los_Angeles (PST/PDT)</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+        </section>
+
+        <button type="button" class="btn btn--primary btn--full" id="save-net-btn">Save Network Settings</button>
+
+        <!-- Integrations & Cloud -->
+        <h2 class="section-title">Integrations &amp; Telemetry</h2>
+        <div class="list-group">
+          <a href="mqtt.html" class="list-row list-row--clickable">
+            <div>
+              <div class="list-row__title">Open MQTT ($0)</div>
+              <div class="list-row__sub" id="net-mqtt-sub">10.14.22.10:8883 · TLS 1.3</div>
+            </div>
+            <span class="pill pill--configured" id="net-mqtt-pill">ON →</span>
+          </a>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">SNMP v2c Traps</div>
+              <div class="list-row__sub">BMS / NOC polling agent</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-snmp" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Mini-SaaS Webhooks</div>
+              <div class="list-row__sub">HMAC-SHA256 signed JSON</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-webhook" />
+              <span class="toggle__track"></span>
+            </label>
+          </div>
+          <button type="button" class="list-row list-row--clickable" id="test-alert-btn">
+            <div>
+              <div class="list-row__title" style="color:#93C5FD;">Send Test Alert</div>
+              <div class="list-row__sub">Verify MQTT + Webhook delivery</div>
+            </div>
+            <span style="color:var(--text-muted);">→</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Primary navigation">
+        <a href="dashboard.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Monitor</span>
+        </a>
+        <a href="blackbox.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>Black-Box</span>
+        </a>
+        <a href="network.html" class="nav-tab is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span>Network</span>
+        </a>
+        <a href="system.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+        const net = s.network;
+
+        document.getElementById('net-device-sub').textContent = (device.customName || device.modelSerial) + ' · ' + device.modelSerial;
+
+        document.querySelectorAll('#ip-mode-pills [data-ipmode]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.ipmode === net.ipMode);
+        });
+        document.getElementById('static-fields').style.display = net.ipMode === 'Static' ? 'flex' : 'none';
+        document.getElementById('dhcp-summary').style.display = net.ipMode === 'DHCP' ? 'block' : 'none';
+        document.getElementById('dhcp-summary').innerHTML = `Assigned: ${PSUStore.escapeHtml(device.ip)}<br />MAC: A4:CF:12:84:91:02`;
+
+        document.getElementById('net-ip').value = net.staticIp;
+        document.getElementById('net-subnet').value = net.subnet;
+        document.getElementById('net-gw').value = net.gateway;
+        document.getElementById('net-dns').value = net.dns;
+
+        document.querySelectorAll('#wifi-mode-pills [data-wifimode]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.wifimode === net.wifiMode);
+        });
+        document.getElementById('wifi-fields').style.display = net.wifiMode === 'Off' ? 'none' : 'flex';
+        document.getElementById('wifi-ssid').value = net.ssid;
+        document.getElementById('wifi-pass').value = net.wifiPass;
+
+        document.getElementById('ntp-server').value = net.ntpServer;
+        document.getElementById('ntp-tz').value = net.timezone;
+
+        document.getElementById('net-mqtt-sub').textContent = s.alerts.mqttEnabled
+          ? `${s.mqtt.host}:${s.mqtt.port} · ${s.mqtt.tls ? 'TLS 1.3' : 'Plain'}`
+          : 'Publisher disabled';
+        const mqttPill = document.getElementById('net-mqtt-pill');
+        mqttPill.textContent = s.alerts.mqttEnabled ? 'ON →' : 'OFF →';
+        mqttPill.className = s.alerts.mqttEnabled ? 'pill pill--configured' : 'pill';
+
+        document.getElementById('toggle-snmp').checked = s.alerts.snmpEnabled;
+        document.getElementById('toggle-webhook').checked = s.alerts.webhookEnabled;
+      }
+
+      document.getElementById('toggle-snmp').addEventListener('change', (e) => {
+        const s = PSUStore.loadState();
+        s.alerts.snmpEnabled = e.target.checked;
+        PSUStore.saveState(s);
+        PSUStore.showToast('SNMP preference saved');
+      });
+
+      document.getElementById('toggle-webhook').addEventListener('change', (e) => {
+        const s = PSUStore.loadState();
+        s.alerts.webhookEnabled = e.target.checked;
+        PSUStore.saveState(s);
+        PSUStore.showToast('Webhook preference saved');
+      });
+
+      document.getElementById('test-alert-btn').addEventListener('click', () => {
+        PSUStore.showToast('Test alert dispatched (HTTP 200 · 42 ms)');
+      });
+
+      document.querySelectorAll('#ip-mode-pills [data-ipmode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const s = PSUStore.loadState();
+          s.network.ipMode = b.dataset.ipmode;
+          PSUStore.saveState(s);
+          render(s);
+        });
+      });
+
+      document.querySelectorAll('#wifi-mode-pills [data-wifimode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const s = PSUStore.loadState();
+          s.network.wifiMode = b.dataset.wifimode;
+          PSUStore.saveState(s);
+          render(s);
+        });
+      });
+
+      document.getElementById('save-net-btn').addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        s.network.staticIp = document.getElementById('net-ip').value.trim() || s.network.staticIp;
+        s.network.subnet = document.getElementById('net-subnet').value.trim() || s.network.subnet;
+        s.network.gateway = document.getElementById('net-gw').value.trim() || s.network.gateway;
+        s.network.dns = document.getElementById('net-dns').value.trim() || s.network.dns;
+        s.network.ssid = document.getElementById('wifi-ssid').value.trim();
+        s.network.wifiPass = document.getElementById('wifi-pass').value;
+        s.network.ntpServer = document.getElementById('ntp-server').value.trim() || 'pool.ntp.org';
+        s.network.timezone = document.getElementById('ntp-tz').value;
+        if (s.network.ipMode === 'Static') {
+          PSUStore.updateActiveDevice({ ip: s.network.staticIp });
+        }
+        PSUStore.saveState(s);
+        render(s);
+        PSUStore.showToast('Network & NTP settings saved');
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('network');
+      render();
+    })();
+  </script>
+</body>
+</html>

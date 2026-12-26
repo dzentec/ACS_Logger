@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — System, Alerts &amp; Cloud</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">System &amp; Cloud</span>
+        <h2 class="demo-panel__title">Identity, OTA &amp; RMR</h2>
+        <p class="demo-panel__desc">Edit the custom device name, manage integrations, or launch a signed OTA update.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>5. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="system" href="system.html"><span>6. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="ota" href="ota.html"><span>7. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger System">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:47</span>
+        <span class="phone-notch__pill"></span>
+        <span id="sys-notch-fw">v1.0.4</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__titles">
+          <h1 class="appbar__title">System &amp; Cloud</h1>
+          <p class="appbar__subtitle" id="sys-serial-sub">PL-NET-1.0_SN849102</p>
+        </div>
+        <a href="index.html" class="pill pill--button">Switch Device</a>
+      </header>
+
+      <div class="screen-scroll">
+        <!-- Device Identity -->
+        <h2 class="section-title">Device Identity</h2>
+        <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="field">
+            <label class="field__label" for="custom-name-input">Custom Device Name</label>
+            <div style="display:flex;gap:8px;">
+              <input id="custom-name-input" class="input" type="text" placeholder="e.g. Lobby_ACS_EAP5D5Q" />
+              <button type="button" class="btn btn--primary" id="save-name-btn" style="padding:10px 14px;">Save</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);font-family:var(--font-mono);" id="identity-serial-hint">
+            Hardware ID: PL-NET-1.0_SN849102
+          </div>
+        </section>
+
+        <div class="list-group">
+          <a href="setup-credentials.html?mode=rotate" class="list-row list-row--clickable">
+            <div>
+              <div class="list-row__title">Admin Login &amp; Password (BLE)</div>
+              <div class="list-row__sub" id="sys-creds-sub">User: admin · Rotate via BLE</div>
+            </div>
+            <span class="pill">Change →</span>
+          </a>
+        </div>
+
+        <!-- Firmware & OTA -->
+        <h2 class="section-title">Firmware &amp; OTA</h2>
+        <div class="list-group">
+          <a href="ota.html" class="list-row list-row--clickable">
+            <div>
+              <div class="list-row__title" id="fw-row-title">Firmware v1.0.4</div>
+              <div class="list-row__sub" id="fw-row-sub">Signed ECDSA · 60s auto-rollback</div>
+            </div>
+            <span class="pill pill--ota" id="ota-badge">Update v1.1.0</span>
+          </a>
+        </div>
+
+        <!-- Onboard History & Retention -->
+        <h2 class="section-title">Onboard History &amp; Retention</h2>
+        <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="section-header">
+            <div>
+              <div style="font-size:14px;font-weight:600;">Logging Interval</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Saves telemetry during network outages</div>
+            </div>
+            <button type="button" class="pill pill--button" id="save-retention-btn">Saved</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="demo-btn-group" id="interval-pills" role="group" aria-label="Logging interval">
+              <button type="button" class="pill pill--button" data-interval="1m">1m</button>
+              <button type="button" class="pill pill--button is-active" data-interval="5m">5m</button>
+              <button type="button" class="pill pill--button" data-interval="15m">15m</button>
+              <button type="button" class="pill pill--button" data-interval="60m">60m</button>
+            </div>
+            <strong id="retention-val" style="font-family:var(--font-mono);font-size:12px;color:var(--status-ok);text-align:right;">227.5d (~7.5m)</strong>
+          </div>
+        </section>
+
+        <!-- System & Compliance -->
+        <h2 class="section-title">Alerts &amp; Compliance</h2>
+        <div class="list-group">
+          <div class="list-row">
+            <div>
+              <div class="list-row__title">Alert Hold-Off</div>
+              <div class="list-row__sub">15s debounce before cloud dispatch</div>
+            </div>
+            <span class="pill" style="font-family:var(--font-mono);">15s</span>
+          </div>
+          <button type="button" class="list-row list-row--clickable" id="nfpa-btn">
+            <div>
+              <div class="list-row__title">NFPA 72 / TJC Audit Report</div>
+              <div class="list-row__sub">Preview compliance PDF summary</div>
+            </div>
+            <span class="pill">Preview</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Primary navigation">
+        <a href="dashboard.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Monitor</span>
+        </a>
+        <a href="blackbox.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>Black-Box</span>
+        </a>
+        <a href="network.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span>Network</span>
+        </a>
+        <a href="system.html" class="nav-tab is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const nameInput = document.getElementById('custom-name-input');
+      let draftInterval = (PSUStore.loadState().loggingInterval) || '5m';
+      let isRetentionDirty = false;
+
+      const RETENTION_MAP = {
+        '1m': '45.5d (~1.5m)',
+        '5m': '227.5d (~7.5m)',
+        '15m': '682.7d (~22m)',
+        '60m': '2,730d (~7.5y)'
+      };
+
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+
+        document.getElementById('sys-serial-sub').textContent = device.modelSerial;
+        document.getElementById('identity-serial-hint').textContent = 'Hardware ID: ' + device.modelSerial;
+        document.getElementById('sys-creds-sub').textContent = `User: ${s.credentials.username} · Rotate via BLE`;
+        document.getElementById('sys-notch-fw').textContent = s.firmwareVersion;
+        nameInput.value = device.customName || '';
+
+        const isUpdated = s.firmwareVersion === 'v1.1.0';
+        document.getElementById('fw-row-title').textContent = 'Firmware ' + s.firmwareVersion;
+        const badge = document.getElementById('ota-badge');
+        badge.textContent = isUpdated ? 'Up to date' : 'Update v1.1.0';
+        badge.className = isUpdated ? 'pill pill--configured' : 'pill pill--ota';
+
+        document.getElementById('retention-val').textContent = RETENTION_MAP[draftInterval] || RETENTION_MAP['5m'];
+        document.querySelectorAll('#interval-pills [data-interval]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.interval === draftInterval);
+        });
+        const saveRetBtn = document.getElementById('save-retention-btn');
+        if (isRetentionDirty) {
+          saveRetBtn.textContent = 'Save';
+          saveRetBtn.style.background = 'var(--accent-ac)';
+          saveRetBtn.style.borderColor = 'var(--accent-ac)';
+          saveRetBtn.style.color = '#FFFFFF';
+          saveRetBtn.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.28)';
+        } else {
+          saveRetBtn.textContent = 'Saved';
+          saveRetBtn.style.background = '';
+          saveRetBtn.style.borderColor = '';
+          saveRetBtn.style.color = '';
+          saveRetBtn.style.boxShadow = '';
+        }
+      }
+
+      document.querySelectorAll('#interval-pills [data-interval]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const saved = PSUStore.loadState().loggingInterval || '5m';
+          draftInterval = btn.dataset.interval;
+          isRetentionDirty = draftInterval !== saved;
+          render();
+        });
+      });
+
+      document.getElementById('save-retention-btn').addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        s.loggingInterval = draftInterval;
+        PSUStore.saveState(s);
+        isRetentionDirty = false;
+        render(s);
+        PSUStore.showToast(`Saved · ${draftInterval} logging interval`);
+      });
+
+      document.getElementById('save-name-btn').addEventListener('click', () => {
+        const val = nameInput.value.trim();
+        const next = PSUStore.updateActiveDevice({ customName: val });
+        render(next);
+        PSUStore.showToast(val ? `Renamed to ${val}` : 'Cleared custom name');
+      });
+
+      document.getElementById('nfpa-btn').addEventListener('click', () => {
+        PSUStore.showToast('NFPA 72 / TJC Audit: 100% Pass (30-day log)');
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('system');
+      render();
+    })();
+  </script>
+</body>
+</html>

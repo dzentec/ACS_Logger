@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PSULogger — Business Requirements Document v2.0 (Prepared for Faseen)</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  :root {
+    --bg-dark: #0a1419; --border-dark: #21404c; --teal: #0b6e78; --cyan: #15a3b0;
+    --cyan-soft: #e6f6f8; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+    --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --line: #dbe4ea; --surface: #f4f8fa;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); background: #fff; font-size: 8.6pt; line-height: 1.38;
+  }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  .cover { background: radial-gradient(circle at 85% 15%, #123642 0%, #0a1419 52%, #070f13 100%); color: #fff; padding: 17mm 17mm 13mm; justify-content: space-between; }
+  .cover-accent { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #15a3b0 0%, #22c55e 100%); }
+  .cover-badge { display: inline-block; font-size: 7.2pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #5eead4; background: rgba(21,163,176,0.16); border: 1px solid rgba(94,234,212,0.35); border-radius: 4px; padding: 4px 10px; margin-bottom: 12px; }
+  .cover-eyebrow { font-size: 9pt; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #94a3b8; margin: 0 0 6px; }
+  .cover-title { font-size: 36pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 10px; color: #fff; }
+  .cover-sub { font-size: 11pt; line-height: 1.45; color: #cbd5e1; max-width: 170mm; margin: 0 0 13px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cover-chip { font-size: 7.4pt; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 4px; padding: 3.5px 9px; }
+  .cover-chip.hl { background: #15a3b0; border-color: #15a3b0; color: #061317; font-weight: 700; }
+  .cover-hero { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 11px; align-items: center; border: 1px solid var(--border-dark); border-radius: 10px; background: rgba(15,31,38,0.92); padding: 10px; margin-bottom: 12px; }
+  .cover-photo { width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid rgba(255,255,255,0.14); }
+  .cover-spec-card { background: #0a181e; border: 1px solid #1e3d49; border-radius: 6px; padding: 8px 10px; margin-bottom: 7px; }
+  .cover-spec-card:last-child { margin-bottom: 0; }
+  .cover-spec-card .k { font-size: 6.5pt; letter-spacing: 0.1em; text-transform: uppercase; color: #5eead4; font-weight: 700; margin-bottom: 2px; }
+  .cover-spec-card .v { font-size: 13.5pt; font-weight: 800; color: #fff; line-height: 1.15; }
+  .cover-spec-card .s { font-size: 7.1pt; color: #94a3b8; margin-top: 2px; line-height: 1.3; }
+  .wf-box { border: 1px solid #1f3944; border-radius: 7px; background: #0b181e; padding: 9px 11px; }
+  .wf-title { font-size: 6.7pt; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: #5eead4; margin-bottom: 6px; }
+  .wf-bar { display: grid; grid-template-columns: 25fr 30fr 14fr 10fr; border-radius: 5px; overflow: hidden; font-size: 7.3pt; text-align: center; }
+  .wf-bar > div { padding: 8px 4px; }
+  .cover-meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; border-top: 1px solid #1f3944; padding-top: 11px; }
+  .cover-meta .k { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 2px; }
+  .cover-meta .v { font-size: 8.6pt; color: #e2e8f0; font-weight: 600; }
+  .cover-foot { font-size: 6.8pt; color: #64748b; margin-top: 7px; }
+
+  .inner { padding: 10mm 13mm 12mm; }
+  .running-head { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+  .running-foot { position: absolute; bottom: 5mm; left: 13mm; right: 13mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 3px; }
+  .sec-head { display: flex; align-items: baseline; gap: 8px; border-bottom: 1.5px solid var(--ink); padding-bottom: 2.5px; margin-bottom: 5px; }
+  .sec-num { font-family: Consolas, monospace; font-size: 9.8pt; font-weight: 700; color: var(--teal); }
+  .sec-title { font-size: 11.8pt; font-weight: 800; letter-spacing: -0.015em; margin: 0; color: var(--ink); }
+  .sec-block { margin-bottom: 7px; }
+  p { margin: 0 0 4px; color: var(--ink-2); }
+  h3 { font-size: 8.6pt; margin: 5.5px 0 2.5px; color: var(--ink); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; }
+  .card.soft { background: var(--surface); }
+  .card.pass { border-top: 3px solid var(--green); }
+  .card.warn { border-top: 3px solid var(--amber); }
+  .card.fail { border-top: 3px solid var(--red); }
+  .card.info { border-top: 3px solid var(--cyan); }
+  .card .ctag { font-size: 6.3pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-bottom: 2px; font-family: Consolas, monospace; }
+  .card h4 { margin: 0 0 2px; font-size: 8.4pt; font-weight: 700; color: var(--ink); }
+  ul.clean { margin: 2px 0 0; padding-left: 13px; font-size: 7.1pt; color: var(--ink-2); line-height: 1.32; }
+  ul.clean li { margin-bottom: 1.5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.1pt; margin: 3px 0; }
+  th, td { border: 1px solid var(--line); padding: 3px 5px; vertical-align: top; text-align: left; line-height: 1.32; }
+  th { background: #0f2530; color: #fff; font-size: 6.5pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  tr:nth-child(even) td { background: #f8fbfc; }
+  td.hl { background: var(--cyan-soft) !important; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 7pt; background: #eef3f6; border: 1px solid #d7e1e7; border-radius: 3px; padding: 0 2.5px; color: #0f2530; }
+  .mono { font-family: Consolas, monospace; font-size: 7.1pt; }
+  .pill { display: inline-block; font-size: 6.1pt; font-weight: 700; padding: 1px 4px; border-radius: 3px; text-transform: uppercase; }
+  .p-must { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .p-should { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .p-could { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+  .p-high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .p-med { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .p-low { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .p-org { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .p-grn { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .p-blk { background: #1e293b; color: #f8fafc; border: 1px solid #0f172a; }
+  .p-blu { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .p-yel { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .callout { background: var(--cyan-soft); border: 1px solid #b6e3e8; border-left: 4px solid var(--teal); border-radius: 4px; padding: 6px 9px; margin: 5px 0; font-size: 7.5pt; color: var(--ink-2); }
+  .callout .cl-title { font-size: 6.6pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin-bottom: 2px; }
+  .bar-row { display: grid; grid-template-columns: 155px 1fr 125px; gap: 7px; align-items: center; margin-bottom: 4px; font-size: 7.2pt; }
+  .bar-track { background: #e2e8f0; border-radius: 3px; height: 11px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--teal); }
+  .sig-box { border: 1px solid var(--line); border-radius: 5px; padding: 9px 11px; background: var(--surface); }
+  .sig-line { border-bottom: 1px solid #64748b; height: 22px; margin-bottom: 3px; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<section class="page cover">
+  <div class="cover-accent"></div>
+  <div>
+    <div class="cover-badge">OEM &amp; R&amp;D Partner Specification · Confidential · Rev v2.0</div>
+    <p class="cover-eyebrow">Business Requirements Document (BRD) · Model PL-NET-1.0</p>
+    <h1 class="cover-title">PSULogger</h1>
+    <p class="cover-sub">
+      Functional, hardware I/O, compliance, manufacturing, and commercial requirements for a drop-in network power-supply
+      monitoring module (<code>EAP-3D4 / EAP-5D5Q</code>) — updated for the <strong>11-pin pluggable terminal block (5.0 mm)</strong>
+      enclosure with isolated <code>LOCK SENSE</code>, low-voltage <code>AC MON CT</code>, non-PoE <code>LAN 10/100</code>, US pricing ladder up to $79 MSRP, and optional Mini-SaaS.
+    </p>
+    <div class="chip-row">
+      <span class="cover-chip">FR-01 to FR-22</span>
+      <span class="cover-chip">NFR-01 to NFR-12</span>
+      <span class="cover-chip">11-Pin Pluggable TB (5.0 mm)</span>
+      <span class="cover-chip">5–48V DC + USB-C Backup</span>
+      <span class="cover-chip hl">~$25 Cost → $79 MSRP + Mini-SaaS</span>
+    </div>
+
+    <div class="cover-hero">
+      <img class="cover-photo" src="Gemini_Generated_Image_a8f2bbcd951f65f4.jpeg" alt="PSULogger PL-NET-1.0 industrial design">
+      <div>
+        <div class="cover-spec-card"><div class="k">Target Hardware</div><div class="v">PL-NET-1.0</div><div class="s">ESP32-S3 + W5500 LAN (non-PoE) + Wi-Fi · Keyhole cabinet mount</div></div>
+        <div class="cover-spec-card"><div class="k">Field Terminals (Top / Bottom)</div><div class="v">11 Pins (5.0 mm)</div><div class="s">Top (8P): PWR IN · BAT MON · LOCK SENSE · AC MON CT<br>Bottom: LAN 10/100 · USB-C · RELAY IN (3P)</div></div>
+        <div class="cover-spec-card"><div class="k">Compliance Scope</div><div class="v">FCC Part 15</div><div class="s">Zero HV (110/220V) on PCB · Non-life-safety monitoring only</div></div>
+      </div>
+    </div>
+
+    <div class="wf-box">
+      <div class="wf-title">Target US Two-Tier Pricing Ladder ($0 → $79 MSRP) + Optional Mini-SaaS</div>
+      <div class="wf-bar">
+        <div style="background:#1e293b; color:#fff;"><strong>~$24–26</strong><br><span style="font-size:6.3pt;">Pilot Landed Cost</span></div>
+        <div style="background:#16a34a; color:#fff;"><strong>+$29–31 Pool</strong><br><span style="font-size:6.3pt;">52.7–56.4% of $55 WS*</span></div>
+        <div style="background:#15a3b0; color:#061317;"><strong>+$14</strong><br><span style="font-size:6.3pt;">Dist. (20.3% St.)</span></div>
+        <div style="background:#334155; color:#fff;"><strong>+$10</strong><br><span style="font-size:6.3pt;">12.7% Buffer</span></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:6.7pt; color:#94a3b8; margin-top:4px;">
+        <span>$0</span><span>~$25 Cost</span><span>$55 WS</span><span>$69 Street</span><span>$79 MSRP</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="cover-meta">
+      <div><div class="k">Prepared For</div><div class="v">Faseen (OEM / R&amp;D Partner)</div></div>
+      <div><div class="k">Document Reference</div><div class="v">PL-BRD-2.0</div></div>
+      <div><div class="k">MSRP Ceiling</div><div class="v">$79.00 USD ($69 Street)</div></div>
+      <div><div class="k">Date / Status</div><div class="v">December 2026 · Rev v2.0</div></div>
+    </div>
+    <div class="cover-foot">*Before TBD NRE / royalty / OpEx. Confidential — Exact Faseen Mini-SaaS profit-share % marked TBD / Negotiable. Prospective US Channel: ENFORCER (SECO-LARM).</div>
+  </div>
+</section>
+
+<!-- PAGE 2: DOCUMENT CONTROL, SCOPE, OBJECTIVES & PORT MATRIX -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">Document Control, Scope &amp; Business Objectives</h2></div>
+    <table>
+      <tr><th style="width:22%;">Control Attribute</th><th style="width:28%;">Value</th><th style="width:22%;">Control Attribute</th><th style="width:28%;">Value</th></tr>
+      <tr><td><strong>Document ID</strong></td><td class="mono">PL-BRD-2.0 (supersedes 1.0)</td><td><strong>Target Partner</strong></td><td>Faseen (OEM / Mfg / R&amp;D)</td></tr>
+      <tr><td><strong>Model / Name</strong></td><td>PSULogger (<code>PL-NET-1.0</code>)</td><td><strong>Companion Docs</strong></td><td class="mono">PL-VIS-2.0 · Port Spec v1.0</td></tr>
+      <tr><td><strong>Target Compatibility</strong></td><td><code>EAP-3D4 / EAP-5D5Q</code> + DC/AC CCTV</td><td><strong>Prospective US Partner</strong></td><td>ENFORCER (SECO-LARM)</td></tr>
+      <tr><td><strong>Pricing Ladder</strong></td><td>~$24–26 Landed → $79 MSRP</td><td><strong>NRE / Royalty / SaaS %</strong></td><td><strong>TBD / NEGOTIABLE</strong></td></tr>
+    </table>
+
+    <div class="grid-3" style="margin-top:6px;">
+      <div class="card info"><div class="ctag">In Scope · Phase 1 (MVP v1.0)</div><h4>Launch Deliverables</h4><ul class="clean"><li><code>ESP32-S3 + W5500</code> (non-PoE LAN, Wi-Fi, <code>USB-C BACKUP / PWR</code>, 11-pin TB) — 2–4 mo. pilot, <code>~$24–$26</code> landed (<code>$69/$79 MSRP</code>)</li><li><code>5–48V DC</code> + <code>USB-C</code> backup power rail</li><li>11-pin pluggable TB (5.0 mm): Top <code>PWR IN</code>, <code>BAT MON</code>, <code>LOCK SENSE</code>, <code>AC MON CT</code>; Bottom <code>RELAY IN</code></li><li>Local Web-UI, Open MQTT, SNMP v2c</li><li>6–8 mo. LittleFS + 30s dump + OTA</li><li>Optional Mini-SaaS (Email, Webhooks, mTLS)</li></ul></div>
+      <div class="card warn"><div class="ctag">Deferred · Phase 2 (v2.0 / Rev 2)</div><h4>Future Expansion</h4><ul class="clean"><li><strong>Hardware Rev 2 / Pro SKU (<code>ESP32-S31</code>):</strong> Integrated Eth MAC + <code>10/100 PHY</code> (replaces <code>W5500</code>), <code>Wi-Fi 6</code>, <code>BT 5.4</code> &amp; <code>USB 2.0 HS OTG 480 Mbps</code> (<code>5V @ 1.5A</code> VBUS) for whitelisted <strong>4G USB LTE modems</strong> via <strong>Cloud Cellular Add-on</strong> (<code>PSULogger Cloud</code> + <code>mTLS</code> reverse-tunnel bypassing CGNAT)</li><li>Separate add-on Remote Output Reboot board</li><li>Native VMS plugins (Genetec, Milestone, Avigilon)</li><li>Extended REST API, fleet map &amp; SLA PDFs</li><li>Automated battery load-test resistor accessory</li></ul></div>
+      <div class="card fail"><div class="ctag">Explicit Out-of-Scope</div><h4>Exclusions</h4><ul class="clean"><li>High-voltage (110/220V AC) on PCB</li><li>Sitting in series to interrupt lock/battery power</li><li>PoE powering on RJ45 port</li><li>UL 294 life-safety certification (FCC only)</li><li>Mandatory cloud / internal LiPo battery</li></ul></div>
+    </div>
+
+    <h3>Hardware Port &amp; Pinout Specification (11 Field Pins + LAN + USB-C)</h3>
+    <table>
+      <thead><tr><th style="width:10%;">Edge</th><th style="width:14%;">Port Label</th><th style="width:21%;">Connector / Color</th><th style="width:15%;">Pinout</th><th style="width:40%;">Electrical Role &amp; Target PSU Connection</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Top</strong></td><td class="mono"><strong>PWR IN</strong></td><td><span class="pill p-org">Orange</span> 2-pin TB, 5.0 mm</td><td class="mono">VDC, GND</td><td><code>5–48V DC</code> power + <code>V_BUS</code> monitor (ADC tap <em>before</em> reverse-polarity diode).</td></tr>
+        <tr><td><strong>Top</strong></td><td class="mono"><strong>BAT MON</strong></td><td><span class="pill p-grn">Green</span> 2-pin TB, 5.0 mm</td><td class="mono">B+, GND</td><td><strong>Parallel</strong> high-Z tap across SLA battery (never interrupts battery circuit).</td></tr>
+        <tr><td><strong>Top</strong></td><td class="mono"><strong>LOCK SENSE</strong></td><td><span class="pill p-yel">Yellow</span> 2-pin TB, 5.0 mm</td><td class="mono">LOCK+, LOCK-</td><td>Parallel diff. <code>0–30V AC/DC</code> (<code>V_LOCK</code>, isolated from <code>GND</code>); auto-detects <code>12/24V DC</code> vs <code>24V AC</code>; catches <code>ACM8 PTC</code> / <code>FACP</code> / strike sags.</td></tr>
+        <tr><td><strong>Top</strong></td><td class="mono"><strong>AC MON CT</strong></td><td><span class="pill p-blu">Blue</span> 2-pin TB, 5.0 mm</td><td class="mono">CT+, CT-</td><td>Low-voltage input for external <strong>split-core CT clamp</strong> around 110/220V AC wire.</td></tr>
+        <tr><td><strong>Bottom</strong></td><td class="mono"><strong>LAN 10/100</strong></td><td>Recessed RJ45 Magjack</td><td class="mono">Non-PoE Eth</td><td>Wired <code>W5500</code> 10/100 Ethernet for IT-compliant access closets.</td></tr>
+        <tr><td><strong>Bottom</strong></td><td class="mono"><strong>USB-C BACKUP</strong></td><td>Recessed USB Type-C</td><td class="mono">5V PWR / Data</td><td>Power bank / UPS backup for <em>last-gasp</em> alert + bench setup &amp; firmware.</td></tr>
+        <tr><td><strong>Bottom</strong></td><td class="mono"><strong>RELAY IN</strong></td><td><span class="pill p-blk">Black</span> 3-pin TB, 5.0 mm</td><td class="mono">AC, BAT, COM</td><td><strong>Inputs</strong> from PSU Form-C dry-contact relays (<code>AC Fail</code>, <code>Battery Fail</code>, incl. <code>2.2 kΩ</code> EOL).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Business Objectives &amp; Success Criteria</h3>
+    <table>
+      <thead><tr><th style="width:7%;">ID</th><th style="width:24%;">Objective</th><th style="width:37%;">Measurable Target / KPI</th><th style="width:32%;">Rationale</th></tr></thead>
+      <tbody>
+        <tr><td class="mono"><strong>BO-01</strong></td><td>Disruptive Channel Pricing</td><td>$55 Wholesale / $69 Street / $79 MSRP at ~$24–26 pilot landed cost.</td><td>Undercuts Altronix ($129–$349) on $179–$215 PSUs.</td></tr>
+        <tr><td class="mono"><strong>BO-02</strong></td><td>Speed &amp; FCC-Only Cost</td><td>2–4 mo. to pilot run, FCC Part 15 only (~$5k–$7k est.); no UL 294 drag.</td><td>Zero HV on PCB; non-invasive monitoring only.</td></tr>
+        <tr><td class="mono"><strong>BO-03</strong></td><td>Zero-Lock-In Adoption</td><td>Open MQTT API, SNMP v2c &amp; local Web-UI free forever.</td><td>Removes distributor “forced monthly fee” objection.</td></tr>
+        <tr><td class="mono"><strong>BO-04</strong></td><td>Recurring SaaS Upside</td><td>Optional Mini-SaaS by active points; 80%+ SW gross margin.</td><td>Predictable recurring pool (Faseen share TBD).</td></tr>
+        <tr><td class="mono"><strong>BO-05</strong></td><td>Forensic Reliability</td><td>6–8 mo. local history + 30s pre-fault dump + USB-C last-gasp alert.</td><td>Eliminates blind truck rolls; isolates fault root cause.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">Stakeholders &amp; Role Matrix</h2></div>
+    <table>
+      <thead><tr><th style="width:21%;">Stakeholder</th><th style="width:23%;">Role</th><th style="width:43%;">Responsibilities &amp; Value</th><th style="width:13%;">Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Faseen</strong></td><td>OEM / Mfg / R&amp;D Partner</td><td>DFM review, PCB/enclosure tooling, assembly, QC test jig, ~$24–26 landed target, optional Mini-SaaS profit share.</td><td>ACTIVE EVAL</td></tr>
+        <tr><td><strong>Product / System Lead</strong></td><td>Architecture &amp; SW/FW</td><td>Reference schematic, ESP32-S3 FW, Web-UI/MQTT/SNMP, optional Mini-SaaS cloud architecture.</td><td>ACTIVE</td></tr>
+        <tr><td><strong>ENFORCER (SECO-LARM)</strong></td><td>Prospective US Partner</td><td>Potential brand partner, catalog distributor, or <code>EAP-5D5Q</code> bundle channel in North America.</td><td>PROSPECTIVE</td></tr>
+        <tr><td><strong>US Distributors</strong></td><td>Two-Tier Channel</td><td>ADI, Wesco, JMAC, Alarmax — require ~20% margin at $69 Street &amp; $10 MSRP bundle buffer.</td><td>TARGET</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="running-foot"><span>PSULogger · Business Requirements Document (PL-BRD-2.0) · Prepared for Faseen</span><span>Page 2 of 6</span></div>
+</section>
+
+<!-- PAGE 3: FUNCTIONAL REQUIREMENTS FR-01 TO FR-22 -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">Functional Business Requirements (FR-01 to FR-22)</h2></div>
+    <h3>3.1 Hardware Telemetry, Sensing &amp; Local Storage</h3>
+    <table>
+      <thead><tr><th style="width:7%;">ID</th><th style="width:9%;">Prio</th><th style="width:44%;">Requirement</th><th style="width:40%;">Acceptance Criterion</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">FR-01</td><td><span class="pill p-must">MUST</span></td><td><strong>PSU Relay Inputs (<code>RELAY IN</code>):</strong> 2 dry-contact inputs (<code>AC, BAT, COM</code>) wired to EAP Form-C relays with 60s debounce; compatible with <code>2.2 kΩ</code> EOL.</td><td>Detects open/close &amp; EOL transitions; suppresses chatter alerts.</td></tr>
+        <tr><td class="mono">FR-02</td><td><span class="pill p-must">MUST</span></td><td><strong>Dual-Rail, Battery &amp; Lock Voltage:</strong> <code>PWR IN</code> measures <code>V_BUS</code>; <code>BAT MON</code> taps SLA battery; <code>LOCK SENSE</code> reads isolated diff. <code>V_LOCK</code> (<code>0–30V AC/DC</code>, 48V prot.).</td><td>Reports live V; auto-detects <code>12/24V DC</code> vs <code>24V AC RMS</code> &amp; triggers thresholds.</td></tr>
+        <tr><td class="mono">FR-03</td><td><span class="pill p-must">MUST</span></td><td><strong>High-Speed Sag Capture (10 Hz RAM):</strong> Poll <code>V_BUS</code> &amp; <code>V_LOCK</code> at 100 ms in RAM to catch brownouts without Flash wear.</td><td>Logs min V &amp; sag duration (50–200 ms lock sags, <code>FACP</code> &amp; <code>ACM8 PTC</code> trips).</td></tr>
+        <tr><td class="mono">FR-04</td><td><span class="pill p-must">MUST</span></td><td><strong>AC Feed Current (<code>AC MON CT</code>):</strong> Low-voltage input for external split-core CT clamp on 110/220V AC supply wire (zero HV on PCB).</td><td>Detects AC presence, overload &amp; sudden drop (tripped breaker).</td></tr>
+        <tr><td class="mono">FR-05</td><td><span class="pill p-must">MUST</span></td><td><strong>Temperature &amp; Tamper:</strong> Monitor cabinet temperature (onboard/optional NTC header) and optional tamper contact (TBD header).</td><td>Alerts on overheat warnings, light battery SOH drop &amp; door-open.</td></tr>
+        <tr><td class="mono">FR-06</td><td><span class="pill p-must">MUST</span></td><td><strong>Last-Gasp USB-C Backup Alert:</strong> Continue running from <code>USB-C BACKUP / PWR</code> during full AC/battery collapse.</td><td>Transmits final “power-lost” alert when main bus drops to 0V.</td></tr>
+        <tr><td class="mono">FR-07</td><td><span class="pill p-must">MUST</span></td><td><strong>Module Health &amp; Reset Reason:</strong> Track uptime, LAN/Wi-Fi link, FW version, and Reset Reason (Brownout/WDT/POR/OTA).</td><td>Post-reboot event includes exact reset cause &amp; pre-crash uptime.</td></tr>
+        <tr><td class="mono">FR-08</td><td><span class="pill p-must">MUST</span></td><td><strong>6–8 Mo. LittleFS Ring Buffer:</strong> Compact ~24B records every 5 min (~6.9 KB/day) via RAM write-buffering on 2 MB LittleFS.</td><td>Retains rolling history across power cycles with low Flash wear.</td></tr>
+        <tr><td class="mono">FR-09</td><td><span class="pill p-must">MUST</span></td><td><strong>30s Pre-Fault Black-Box Dump:</strong> Freeze preceding 30s at 1-sec resolution on AC fail, voltage sag, or CT anomaly.</td><td>Downloadable pre-fault window in Web-UI &amp; CSV export.</td></tr>
+        <tr><td class="mono">FR-10</td><td><span class="pill p-must">MUST</span></td><td><strong>5× Front Panel LEDs + Buzzer:</strong> Dedicated indicators for <code>PWR</code>, <code>LAN</code>, <code>Wi-Fi</code>, <code>MQTT</code>, <code>FAULT</code> + buzzer &amp; <code>SETUP</code> button.</td><td>Clear visual status at the cabinet without browser or app.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.2 Connectivity, Open APIs &amp; Local Web-UI</h3>
+    <table>
+      <thead><tr><th style="width:7%;">ID</th><th style="width:9%;">Prio</th><th style="width:44%;">Requirement</th><th style="width:40%;">Acceptance Criterion</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">FR-11</td><td><span class="pill p-must">MUST</span></td><td><strong>Wired Ethernet (W5500) + Wi-Fi:</strong> 10/100 non-PoE RJ45 LAN plus Wi-Fi for commissioning/retrofits.</td><td>Operates on wired LAN with Wi-Fi disabled for IT compliance.</td></tr>
+        <tr><td class="mono">FR-12</td><td><span class="pill p-must">MUST</span></td><td><strong>Open Onboard MQTT API:</strong> Documented JSON telemetry &amp; events with TLS, custom topic prefix, LWT &amp; heartbeat.</td><td>Connects to Mosquitto / EMQX / Home Assistant / Node-RED.</td></tr>
+        <tr><td class="mono">FR-13</td><td><span class="pill p-must">MUST</span></td><td><strong>SNMP v2c Traps &amp; Polling:</strong> Standard SNMP v2c OIDs and fault traps for enterprise IT monitoring.</td><td>Verified ingestion in PRTG, Zabbix, SolarWinds, or Nagios.</td></tr>
+        <tr><td class="mono">FR-14</td><td><span class="pill p-must">MUST</span></td><td><strong>Local Web-UI (Zero Cloud):</strong> LAN interface with live V/I/T/CT, 24h/7d/30d charts, thresholds &amp; CSV export.</td><td>Fully operational on isolated LAN with zero internet access.</td></tr>
+        <tr><td class="mono">FR-15</td><td><span class="pill p-must">MUST</span></td><td><strong>Alert Cooldown &amp; Daily Digest:</strong> Rate limiting against storm alerts on flickering AC + optional daily summary.</td><td>Configurable cooldown suppresses duplicate alerts reliably.</td></tr>
+        <tr><td class="mono">FR-16</td><td><span class="pill p-must">MUST</span></td><td><strong>Signed OTA &amp; Config Backup:</strong> Signed firmware updates with auto-rollback + encrypted config backup/restore.</td><td>Corrupted image automatically reverts to last known-good FW.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>3.3 Optional Cloud Mini-SaaS (Subscription Service — Phase 1 Option / v1.x)</h3>
+    <table>
+      <thead><tr><th style="width:7%;">ID</th><th style="width:9%;">Prio</th><th style="width:44%;">Requirement</th><th style="width:40%;">Acceptance Criterion</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">FR-17</td><td><span class="pill p-should">SHOULD</span></td><td><strong>Managed Email Alerts:</strong> Cloud SMTP relay delivering fault/restore emails &amp; daily health digests.</td><td>Alerts arrive without customer configuring SMTP creds/ports.</td></tr>
+        <tr><td class="mono">FR-18</td><td><span class="pill p-should">SHOULD</span></td><td><strong>Outgoing Webhooks:</strong> Push JSON payloads to Slack, Teams, PagerDuty, ConnectWise, ServiceNow, Zapier.</td><td>Verified HTTPS POST delivery with retry/backoff logic.</td></tr>
+        <tr><td class="mono">FR-19</td><td><span class="pill p-should">SHOULD</span></td><td><strong>Cloud mTLS Reverse-Tunnel Bridge:</strong> Outbound mTLS tunnel for remote browser access to local Web-UI.</td><td>Works behind strict NAT/firewalls with zero VPN/port-forward.</td></tr>
+        <tr><td class="mono">FR-20</td><td><span class="pill p-should">SHOULD</span></td><td><strong>Active Point Metering:</strong> Subscription metering by active points (Self-Hosted $0 / Starter / Integrator / Fleet).</td><td>Admin console tracks active billed points for rev share.</td></tr>
+        <tr><td class="mono">FR-21</td><td><span class="pill p-could">COULD</span></td><td><strong>Partner Profit-Share Reporting:</strong> Monthly exportable summary of active SaaS points &amp; revenue for Faseen.</td><td>Auditable CSV separating hardware-linked active cloud points.</td></tr>
+        <tr><td class="mono">FR-22</td><td><span class="pill p-could">COULD</span></td><td><strong>Promo Bundle Entitlement:</strong> Activate optional promotional cloud trials (e.g., Year 1 included with bundle).</td><td>Serial/coupon cleanly converts to paid tier after trial.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="running-foot"><span>PSULogger · Business Requirements Document (PL-BRD-2.0) · Prepared for Faseen</span><span>Page 3 of 6</span></div>
+</section>
+
+<!-- PAGE 4: NFR + TELEMETRY + COMPATIBILITY -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">Non-Functional, Hardware &amp; Compliance Requirements</h2></div>
+    <table>
+      <thead><tr><th style="width:9%;">ID</th><th style="width:22%;">Category</th><th style="width:69%;">Requirement &amp; Engineering Constraint</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">NFR-01</td><td><strong>Non-Invasive Safety</strong></td><td>Never sits in series to interrupt lock/battery power (no shunt on <code>LOCK SENSE</code>); <code>LOCK-</code> isolated from <code>PWR IN GND</code>; <strong>zero 110/220V AC on PCB</strong>.</td></tr>
+        <tr><td class="mono">NFR-02</td><td><strong>Regulatory Compliance</strong></td><td>FCC Part 15 only (est. ~$5,000–$7,000 test budget). UL 294 re-certification explicitly not required for Phase 1 MVP.</td></tr>
+        <tr><td class="mono">NFR-03</td><td><strong>Power Envelope</strong></td><td><code>5–48V DC</code> input on <code>PWR IN</code> (surge, transient, reverse-polarity) + <code>5V USB-C BACKUP / PWR</code> port. (<code>24V AC</code> bridge optional TBD.)</td></tr>
+        <tr><td class="mono">NFR-04</td><td><strong>Mechanical Fit</strong></td><td><code>PL-NET-1.0</code> enclosure with keyhole mounting ears fits cleanly inside <code>EAP-3D4 / EAP-5D5Q</code> cabinets without altering lock wiring.</td></tr>
+        <tr><td class="mono">NFR-05</td><td><strong>Network Policy Fit</strong></td><td>Wired 10/100 Ethernet (<code>W5500</code> non-PoE RJ45) operates independently with Wi-Fi disabled for corporate IT policies.</td></tr>
+        <tr><td class="mono">NFR-06</td><td><strong>Security &amp; Tunneling</strong></td><td>TLS on MQTT, signed OTA with rollback, encrypted config backup, and mutual TLS (mTLS) on optional cloud Reverse-Tunnel Bridge.</td></tr>
+        <tr><td class="mono">NFR-07</td><td><strong>Flash Endurance</strong></td><td>RAM write-buffering with batch flushing into 2 MB LittleFS for multi-year 5-min logging + 30s pre-fault snapshots.</td></tr>
+        <tr><td class="mono">NFR-08</td><td><strong>Cloud Economics</strong></td><td>Stateless MQTT/Webhook relays + lightweight mTLS proxy targeting 80%+ software gross margin.</td></tr>
+        <tr><td class="mono">NFR-09</td><td><strong>Shipping / Hazmat</strong></td><td>No internal LiPo/Li-Ion battery; qualifies for standard non-hazmat air and ground global OEM logistics.</td></tr>
+        <tr><td class="mono">NFR-10</td><td><strong>Manufacturing Test</strong></td><td>PCB test points for automated test-jig verification (5–48V, USB-C, Eth, Wi-Fi, <code>RELAY IN</code> + 2.2 kΩ EOL, <code>BAT MON</code>, <code>AC MON CT</code>, <code>LOCK SENSE</code>, LEDs).</td></tr>
+        <tr><td class="mono">NFR-11</td><td><strong>Cost Envelope (DFM)</strong></td><td>Target fully landed unit cost ~$24–$26/unit at 1,000–3,000 pilot run (PCB, W5500, PSU, USB-C, 5.0 mm TBs, protection, enclosure).</td></tr>
+        <tr><td class="mono">NFR-12</td><td><strong>Branding Flexibility</strong></td><td>Configurable silkscreen/label, Web-UI logo, MQTT topic prefix, and white-label Mini-SaaS domain for OEM/channel partners.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-block" style="margin-top:8px;">
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">Key Measured Parameters &amp; US PSU Compatibility</h2></div>
+    <table>
+      <thead><tr><th style="width:18%;">Category</th><th style="width:42%;">Measured in Real Time (10 Hz RAM Polling)</th><th style="width:40%;">Stored / Published (MQTT, SNMP, SaaS)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>AC &amp; DC Power</strong></td><td><code>AC Fail</code> relay (<code>RELAY IN</code>), <code>V_BUS</code> DC (<code>PWR IN</code>, pre-diode), ripple &amp; sag capture (100 ms).</td><td>Timestamped sags (min V &amp; ms), brownouts, AC loss/restore (60s debounce).</td></tr>
+        <tr><td><strong>Lock Rail (<code>V_LOCK</code>)</strong></td><td>Isolated diff. <code>0–30V AC/DC</code> on <code>LOCK SENSE</code> (auto-detects <code>12/24V DC</code> vs <code>24V AC RMS</code>, 10 Hz RAM).</td><td>Catches <code>FACP</code> fire-alarm disconnects, tripped <code>ACM8 PTC</code> fuses &amp; 50–200 ms strike sags.</td></tr>
+        <tr><td><strong>AC Feed Current</strong></td><td>Low-voltage split-core CT clamp on <code>AC MON CT</code> (snapped on 110/220V wire).</td><td>AC presence check, overload &amp; sudden drop (tripped breaker / PSU fault).</td></tr>
+        <tr><td><strong>Battery &amp; Cabinet</strong></td><td>Parallel SLA voltage (<code>BAT MON</code>), <code>BAT Fail</code> relay, temp (NTC), optional Tamper.</td><td>Low/dead battery alerts, light SOH drop rate, overheat &amp; door-open.</td></tr>
+        <tr><td><strong>Module Health</strong></td><td>Uptime, LAN/Wi-Fi link status, exact Reset Reason (Brownout/WDT/POR/OTA).</td><td>Post-reboot event with exact reset cause, uptime &amp; FW version.</td></tr>
+      </tbody>
+    </table>
+
+    <table style="margin-top:7px;">
+      <thead><tr><th style="width:14%;">Segment</th><th style="width:36%;">Top-3 US Models (ADI/Wesco/JMAC/Alarmax)</th><th style="width:17%;">Output / Street</th><th style="width:33%;">PSULogger (PL-NET-1.0) Support</th></tr></thead>
+      <tbody>
+        <tr><td><strong>ACS</strong></td><td>Altronix eFlow4NB/6NB · <code>AL600ULACM/ACM8</code> · FlexPower · <strong>ENFORCER EAP-3D4/5D5Q</strong></td><td class="mono">12/24V AC/DC (~$175–$255)</td><td class="hl">Full Out-of-Box (dual-rail <code>PWR IN</code> + <code>LOCK SENSE</code>, 2.2 kΩ EOL &amp; CT).</td></tr>
+        <tr><td><strong>CCTV (DC)</strong></td><td>Altronix SAV9D / SAV18D (9/18-ch)</td><td class="mono">12V DC @ 5A (~$160–$245)</td><td>Full Out-of-Box (sag, heat, AC CT).</td></tr>
+        <tr><td><strong>CCTV (AC)</strong></td><td>Altronix ALTV248 (8-ch) · ALTV2416 (16-ch)</td><td class="mono">24/28V AC (~$120–$310)</td><td>CT Ready (24V AC powering TBD).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="running-foot"><span>PSULogger · Business Requirements Document (PL-BRD-2.0) · Prepared for Faseen</span><span>Page 4 of 6</span></div>
+</section>
+
+<!-- PAGE 5: PRICING LADDER & ECONOMICS -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">Hardware Pricing Ladder ($79 MSRP) &amp; Mini-SaaS Economics</h2></div>
+    <p>Priced as a high-attach-rate upsell for US two-tier security distribution (ADI, Wesco, JMAC, Alarmax, and prospective partners such as ENFORCER / SECO-LARM). Undercuts Altronix LINQT2 / LINQ2 ($129–$167+ Street) by ~46–60%.</p>
+
+    <table>
+      <thead><tr><th style="width:31%;">Pricing Ladder Tier</th><th style="width:17%;">Target USD</th><th style="width:15%;">% / Margin</th><th style="width:37%;">Notes &amp; Channel Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Target Landed Cost</strong></td><td class="mono">~$24.00 – $26.00</td><td class="mono">30.4–32.9% MSRP</td><td>1k–3k pilot run (subject to final Faseen BOM/DFM quote).</td></tr>
+        <tr><td><strong>2. Supply-Side Gross Pool</strong></td><td class="mono">+$29.00 – $31.00</td><td class="mono">52.7–56.4% WS</td><td>Gross pool prior to TBD NRE / royalty / OpEx allocations.</td></tr>
+        <tr><td><strong>3. Wholesale Price</strong></td><td class="mono">$55.00</td><td class="mono">69.6% MSRP</td><td>Anchor sell-in price for two-tier US distributors.</td></tr>
+        <tr><td><strong>4. US Distributor Margin</strong></td><td class="mono">+$14.00</td><td class="mono">20.3% Street</td><td>Healthy (~20%) everyday distribution margin.</td></tr>
+        <tr><td><strong>5. Target Street Price</strong></td><td class="mono">$69.00</td><td class="mono">87.3% MSRP</td><td>~46–60% below Altronix LINQT2 ($129) &amp; LINQ2 ($167.21).</td></tr>
+        <tr><td><strong>6. MSRP Headroom</strong></td><td class="mono">+$10.00</td><td class="mono">12.7% off MSRP</td><td>Buffer for EAP-5D5Q + PSULogger bundle promotions.</td></tr>
+        <tr><td><strong>7. Target MSRP (List)</strong></td><td class="mono"><strong>$79.00</strong></td><td class="mono"><strong>100.0%</strong></td><td>Published list price ceiling for US catalog placement.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Optional Mini-SaaS Subscription Tiers (Recurring Revenue + Faseen Profit Share)</h3>
+    <table>
+      <thead><tr><th style="width:24%;">Tier</th><th style="width:18%;">Active Points</th><th style="width:19%;">Target Retail / Mo</th><th style="width:39%;">Recurring Profit-Share Note</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Self-Hosted (Open)</strong></td><td>Unlimited</td><td class="mono">$0 / mo</td><td>MQTT / SNMP / Web-UI free forever (zero lock-in).</td></tr>
+        <tr><td><strong>Starter Pack</strong></td><td>Up to 10 points</td><td class="mono">~$9 – $15 / mo</td><td>~$1.00–$1.50/pt · Email, Webhooks, mTLS tunnel.</td></tr>
+        <tr><td><strong>Integrator Pack</strong></td><td>Up to 50 points</td><td class="mono">~$39 – $49 / mo</td><td>~$0.80–$1.00/pt · High margin (80%+ SW GM).</td></tr>
+        <tr><td><strong>Fleet Pack</strong></td><td>Up to 250 points</td><td class="mono">~$149 – $199 / mo</td><td>~$0.60–$0.80/pt · Faseen share TBD / Negotiable.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="cl-title">Indicative Volume Pools &amp; TBD Commercial Framing</div>
+      At $55 Wholesale &amp; ~$25 Landed Cost (+$30/unit gross pool, before TBD NRE/royalty/OpEx): <strong>1,000 units = $55k rev / ~$30k pool</strong> ·
+      <strong>3,000 units = $165k rev / ~$90k pool</strong> · <strong>10,000 units = $550k rev / ~$300k pool</strong>. Even if 80–85% self-host free,
+      15–20% opt-in to Mini-SaaS at 5,000 units yields <strong>~$9k–$18k/yr</strong> (or <strong>~$27k–$54k/yr</strong> at 15,000 units).
+    </div>
+
+    <h3>US Street Price Comparison vs. Altronix &amp; LifeSafety Power</h3>
+    <div style="background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:9px 11px;">
+      <div class="bar-row"><strong>PSULogger ($69/$79)</strong><div class="bar-track"><div class="bar-fill" style="width:10.5%; background:#16a34a;"></div></div><span class="mono">$69 Street / $79 MSRP</span></div>
+      <div class="bar-row"><span>Altronix LINQT2</span><div class="bar-track"><div class="bar-fill" style="width:19.7%;"></div></div><span class="mono">$129.00 Street</span></div>
+      <div class="bar-row"><span>Altronix LINQ2</span><div class="bar-track"><div class="bar-fill" style="width:25.6%;"></div></div><span class="mono">$167.21 Street</span></div>
+      <div class="bar-row"><span>Altronix LINQ8ACM</span><div class="bar-track"><div class="bar-fill" style="width:53.4%;"></div></div><span class="mono">$349.00 Street</span></div>
+      <div class="bar-row" style="margin-bottom:0;"><span>LifeSafety Power NL4</span><div class="bar-track"><div class="bar-fill" style="width:100%; background:#475569;"></div></div><span class="mono">$654.00</span></div>
+    </div>
+  </div>
+  <div class="running-foot"><span>PSULogger · Business Requirements Document (PL-BRD-2.0) · Prepared for Faseen</span><span>Page 5 of 6</span></div>
+</section>
+
+<!-- PAGE 6: COMMERCIAL TBDs, RISKS & APPROVAL -->
+<section class="page inner">
+  <div class="running-head"></div>
+  <div class="sec-block">
+    <div class="sec-head"><span class="sec-num">07</span><h2 class="sec-title">Open Commercial &amp; Hardware Framework (TBD / Negotiable)</h2></div>
+    <table>
+      <thead><tr><th style="width:25%;">Item</th><th style="width:12%;">Status</th><th style="width:63%;">Key Discussion Point</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Pre-PCB Hardware TBDs</strong></td><td><span class="pill p-med">TBD</span></td><td>Confirm <code>5.0 mm</code> vs <code>5.08 mm</code> TB pitch, CT spec (<code>0–50 mA</code> vs <code>0–1V AC</code>), <code>2.2 kΩ</code> EOL circuit, <code>LOCK SENSE</code> diff. <code>0–30V AC/DC</code> divider (48V prot., isolated from <code>GND</code>), Tamper/NTC header, DC shunt &amp; <code>24V AC</code> bridge.</td></tr>
+        <tr><td><strong>Faseen Mini-SaaS Profit Share</strong></td><td><span class="pill p-med">TBD</span></td><td>Exact % share of recurring net profit (or gross rev) from optional Mini-SaaS subscriptions tied to Faseen-built units.</td></tr>
+        <tr><td><strong>NRE Fee &amp; Milestones</strong></td><td><span class="pill p-med">TBD</span></td><td>Funding &amp; scope split across (1) hardware prototype, (2) FW/Web-UI/MQTT/SNMP, (3) DFM pack &amp; optional Mini-SaaS.</td></tr>
+        <tr><td><strong>Per-Unit Royalty / Licensing</strong></td><td><span class="pill p-med">TBD</span></td><td>Flat per-unit royalty or recoupable NRE model structured within the +$29–$31/unit gross pool.</td></tr>
+        <tr><td><strong>Brand Ownership &amp; IP</strong></td><td><span class="pill p-med">TBD</span></td><td>Ownership of tooling, Gerbers, firmware, SaaS backend IP, and white-label/co-branding rights.</td></tr>
+        <tr><td><strong>Territory, MOQ &amp; Incoterms</strong></td><td><span class="pill p-med">TBD</span></td><td>Optional US exclusivity, min annual commitment, MOQ, EXW/FOB/DDP, lead times, BOM price-lock windows.</td></tr>
+        <tr><td><strong>Warranty, RMA &amp; SaaS SLA</strong></td><td><span class="pill p-med">TBD</span></td><td>Hardware warranty, DOA swap pool, L1/L2 support, and optional cloud bridge uptime/ops ownership.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-block" style="margin-top:8px;">
+    <div class="sec-head"><span class="sec-num">08</span><h2 class="sec-title">Risk Register &amp; Mitigations</h2></div>
+    <table>
+      <thead><tr><th style="width:22%;">Risk</th><th style="width:10%;">Level</th><th style="width:30%;">Impact</th><th style="width:38%;">Mitigation Strategy</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BOM Cost Overrun</strong></td><td><span class="pill p-high">HIGH</span></td><td>Squeezes +$29–$31 pool or forces MSRP &gt;$79.</td><td>Early Faseen DFM/BOM quote; dual-source W5500 &amp; ESP32-S3.</td></tr>
+        <tr><td><strong>FCC Part 15 EMI Re-Test</strong></td><td><span class="pill p-med">MED</span></td><td>Delays 2–4 mo. launch &amp; adds cert cost.</td><td>Pre-certified ESP32-S3 module + pre-compliance EMI scan.</td></tr>
+        <tr><td><strong>Scope Creep (UL 294 / HV)</strong></td><td><span class="pill p-med">MED</span></td><td>Inline relay or 220V on PCB triggers UL drag.</td><td>Keep CT external low-V &amp; Reboot board as Phase 2 add-on.</td></tr>
+        <tr><td><strong>Low SaaS Opt-In Rate</strong></td><td><span class="pill p-low">LOW</span></td><td>Slower recurring revenue ramp.</td><td>Hardware stays profitable standalone; Year 1 promo bundle.</td></tr>
+        <tr><td><strong>Cloud / NAT Issues</strong></td><td><span class="pill p-med">MED</span></td><td>Blocked remote access or IT rejection.</td><td>Outbound-only mTLS tunnel; allow full LAN-only mode.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec-block" style="margin-top:8px;">
+    <div class="sec-head"><span class="sec-num">09</span><h2 class="sec-title">Next Steps &amp; Document Approval</h2></div>
+    <p><strong>1. Alignment Call with Faseen:</strong> Review FR/NFR &amp; 11-pin TB spec, close pre-PCB TBDs, validate ~$24–$26 landed target &amp; Mini-SaaS roles.<br>
+    <strong>2. Commercial Term Sheet (TBD):</strong> Agree on NRE, royalty, Mini-SaaS profit-share %, IP rights, MOQ &amp; US channel outreach.<br>
+    <strong>3. Bench Demo &amp; Pilot Kickoff:</strong> Test live <code>PL-NET-1.0</code> on an <code>EAP-5D5Q</code>, then execute 2–4 mo. path to FCC Part 15 &amp; pilot run.</p>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="sig-box"><div style="font-size:6.8pt;font-weight:700;color:var(--teal);text-transform:uppercase;margin-bottom:4px;">For Faseen (OEM / R&amp;D Partner)</div><div class="sig-line"></div><div style="font-size:6.8pt;color:var(--muted);display:flex;justify-content:space-between;"><span>Name, Title &amp; Signature</span><span>Date</span></div></div>
+      <div class="sig-box"><div style="font-size:6.8pt;font-weight:700;color:var(--teal);text-transform:uppercase;margin-bottom:4px;">For Product / Project Lead</div><div class="sig-line"></div><div style="font-size:6.8pt;color:var(--muted);display:flex;justify-content:space-between;"><span>Name, Title &amp; Signature</span><span>Date</span></div></div>
+    </div>
+  </div>
+  <div class="running-foot"><span>PSULogger · Business Requirements Document (PL-BRD-2.0) · Prepared for Faseen</span><span>Page 6 of 6</span></div>
+</section>
+
+</body>
+</html>

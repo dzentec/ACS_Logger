@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PSULogger (Model PL-NET-1.0) — App User Guide v1.0</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  :root {
+    --bg-dark: #0a1419;
+    --teal: #0b6e78;
+    --cyan: #15a3b0;
+    --cyan-soft: #e6f6f8;
+    --green: #16a34a;
+    --amber: #d97706;
+    --orange: #f97316;
+    --blue: #2563eb;
+    --purple: #7c3aed;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #dbe4ea;
+    --surface: #f4f8fa;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink); background: #fff; font-size: 8.8pt; line-height: 1.42;
+  }
+  .page {
+    width: 210mm; height: 297mm;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    display: flex; flex-direction: column;
+    background: #fff;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(155deg, #071015 0%, #0d212b 58%, #0a171e 100%);
+    color: #fff; padding: 16mm 16mm 14mm; justify-content: space-between;
+  }
+  .cover-badge {
+    display: inline-block; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #5eead4; background: rgba(21,163,176,0.14);
+    border: 1px solid rgba(94,234,212,0.35); padding: 4px 10px; border-radius: 999px;
+  }
+  .cover-kicker { font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; margin: 12px 0 4px; font-weight: 600; }
+  .cover h1 { font-size: 27pt; font-weight: 800; line-height: 1.08; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .cover-lead { font-size: 10.5pt; color: #cbd5e1; max-width: 170mm; margin: 0 0 12px; }
+  .cover-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cover-chip { font-size: 7.5pt; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); padding: 3px 9px; border-radius: 5px; }
+  .cover-hero {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 12px; align-items: center;
+  }
+  .cover-photo { width: 100%; border-radius: 0; border: 1px solid rgba(255,255,255,0.15); display: block; }
+  .spec-box { background: rgba(10,20,25,0.75); border: 1px solid rgba(94,234,212,0.22); border-radius: 7px; padding: 8px 10px; margin-bottom: 7px; }
+  .spec-box:last-child { margin-bottom: 0; }
+  .spec-box .k { font-size: 6.8pt; text-transform: uppercase; letter-spacing: 0.1em; color: #5eead4; font-weight: 700; }
+  .spec-box .v { font-size: 11.5pt; font-weight: 800; color: #fff; margin: 1px 0; }
+  .spec-box .s { font-size: 7.4pt; color: #94a3b8; }
+
+  .legend-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+  .leg-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 7px 8px; }
+  .leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+  .leg-title { font-size: 7.4pt; font-weight: 700; color: #fff; }
+  .leg-sub { font-size: 6.8pt; color: #94a3b8; margin-top: 2px; }
+
+  .cover-foot { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 9px; display: flex; justify-content: space-between; font-size: 7.5pt; color: #94a3b8; }
+
+  /* Inner Pages */
+  .inner { padding: 12mm 14mm 13mm; }
+  .top-stripe { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--teal), var(--cyan)); }
+  .foot { position: absolute; bottom: 5.5mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 7.2pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; margin-bottom: 10px; }
+  .page-head h2 { margin: 0; font-size: 13pt; font-weight: 800; color: var(--ink); }
+  .page-head .tag { font-family: Consolas, monospace; font-size: 8pt; font-weight: 700; color: var(--teal); }
+
+  /* Screen Guide Block (2 per A4 page) */
+  .guide-row {
+    display: grid; grid-template-columns: 58mm 1fr; gap: 12px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 9px 11px; margin-bottom: 10px; align-items: start;
+  }
+  .guide-row.rev { grid-template-columns: 1fr 58mm; }
+  .shot-wrap {
+    background: #0b0f14; border-radius: 0; padding: 3px;
+    border: 1.5px solid #1e293b; box-shadow: 0 4px 12px rgba(15,23,42,0.14);
+  }
+  .shot-wrap img { width: 100%; height: auto; max-height: 112mm; object-fit: contain; display: block; border-radius: 0; }
+  .step-num { font-family: Consolas, monospace; font-size: 7.5pt; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; }
+  .guide-body h3 { margin: 2px 0 4px; font-size: 11.2pt; font-weight: 800; color: var(--ink); }
+  .guide-body p { margin: 0 0 6px; font-size: 8.2pt; color: var(--ink-2); }
+  .feat-list { margin: 0; padding-left: 14px; font-size: 8pt; color: var(--ink-2); }
+  .feat-list li { margin-bottom: 3.5px; }
+  .feat-list strong { color: var(--ink); }
+  code { font-family: Consolas, monospace; font-size: 7.6pt; background: #e8eff4; border: 1px solid #d1dde6; border-radius: 3px; padding: 0 3px; color: #0f172a; }
+  .tip-box {
+    margin-top: 6px; background: var(--cyan-soft); border-left: 3px solid var(--teal);
+    padding: 5px 8px; border-radius: 0 4px 4px 0; font-size: 7.6pt; color: var(--ink-2);
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER & OVERVIEW -->
+<section class="page cover">
+  <div>
+    <span class="cover-badge">Field Installer &amp; Integrator Manual · v1.0</span>
+    <div class="cover-kicker">Model PL-NET-1.0 · Non-Invasive Network Power Monitor</div>
+    <h1>PSULogger App User Guide</h1>
+    <p class="cover-lead">
+      Step-by-step commissioning, real-time rail telemetry, 10 Hz Black-Box fault forensics, network/MQTT integration,
+      and signed OTA firmware updates for commercial Access Control &amp; CCTV power cabinets.
+    </p>
+    <div class="cover-chips">
+      <span class="cover-chip">11-Pin Pluggable TB (5.0 mm)</span>
+      <span class="cover-chip">BLE + Wi-Fi + W5500 LAN</span>
+      <span class="cover-chip">Isolated 0–30V AC/DC Lock Sense</span>
+      <span class="cover-chip">Open MQTT ($0 Forever)</span>
+      <span class="cover-chip">ECDSA Signed OTA + 60s Rollback</span>
+    </div>
+
+    <div class="cover-hero">
+      <img class="cover-photo" src="Gemini_Generated_Image_a8f2bbcd951f65f4.jpeg" alt="PSULogger Hardware Unit">
+      <div>
+        <div class="spec-box">
+          <div class="k">4-Tab Navigation</div>
+          <div class="v">Monitor · Black-Box · Network · System</div>
+          <div class="s">Clean, distraction-free mobile workflow for dark closets &amp; ladders</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Security Gate</div>
+          <div class="v">Mandatory Credential Rotation</div>
+          <div class="s">Factory units force replacing default admin / psulogger on first connect</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Zero-Lock-In Telemetry</div>
+          <div class="v">Free Local Web-UI, MQTT &amp; SNMP</div>
+          <div class="s">Optional Cloud Mini-SaaS for mTLS remote access &amp; NFPA 72 / TJC PDFs</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend-grid">
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#f97316;"></span>PWR IN</div>
+        <div class="leg-sub">Orange 2P · 5–48V DC bus monitor</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#10b981;"></span>BAT MON</div>
+        <div class="leg-sub">Green 2P · Parallel SLA tap + SOH</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#eab308;"></span>LOCK SENSE</div>
+        <div class="leg-sub">Yellow 2P · Isolated 0–30V AC/DC</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#3b82f6;"></span>AC MON CT</div>
+        <div class="leg-sub">Blue 2P · External CT clamp (Amps)</div>
+      </div>
+      <div class="leg-card">
+        <div class="leg-title"><span class="leg-dot" style="background:#94a3b8;"></span>RELAY IN</div>
+        <div class="leg-sub">Black 3P · Form-C + 2.2 kΩ EOL</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span>
+    <span>Page 1 of 6</span>
+  </div>
+</section>
+
+<!-- PAGE 2: DEVICE SCAN & FIRST-TIME SETUP -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>01. Discovery &amp; Mandatory Security Setup</h2>
+    <span class="tag">Onboarding Flow</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap"><img src="guide_assets/01_device_scan.png" alt="Device Scan Screen"></div>
+    <div class="guide-body">
+      <div class="step-num">Step 01 · Nearby Discovery</div>
+      <h3>Device Scan &amp; Filtering</h3>
+      <p>Power on the PSULogger unit via <code>PWR IN</code> or <code>USB-C</code>. The app scans nearby units over BLE and local Wi-Fi/LAN.</p>
+      <ul class="feat-list">
+        <li><strong>Factory Naming:</strong> Unconfigured units appear as <code>Model_SerialNumber</code> (e.g., <code>PL-NET-1.0_SN8492A1</code>) with an amber <strong>FACTORY</strong> badge.</li>
+        <li><strong>Commissioned Units:</strong> Configured cabinets display their <strong>Custom Device Name</strong> alongside the hardware serial ID and live signal strength (RSSI).</li>
+        <li><strong>Search &amp; Quick Filters:</strong> Filter instantly by <code>All</code>, <code>Factory Default</code>, <code>Configured</code>, or <code>Alert</code> to isolate units needing attention.</li>
+      </ul>
+      <div class="tip-box"><strong>Note:</strong> Tapping a <code>FACTORY</code> unit automatically launches the mandatory Security Setup gate. Tapping a configured unit opens the Monitor dashboard directly.</div>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Step 02 · Security Gate</div>
+      <h3>Mandatory First-Time Credential Setup</h3>
+      <p>To prevent leaving factory credentials exposed on commercial sites, PSULogger enforces a 2-step credential rotation on first connection.</p>
+      <ul class="feat-list">
+        <li><strong>1. Verify Factory Label:</strong> Authenticate using the default credentials printed on the enclosure (<code>admin</code> / <code>psulogger</code>) or tap <strong>Quick-fill</strong>.</li>
+        <li><strong>2. Set New Admin Login &amp; Password:</strong> Enter a new username and strong password (8+ chars) with confirmation. Weak/default passwords (<code>psulogger</code>, <code>admin</code>, <code>1234</code>) are blocked.</li>
+        <li><strong>3. Optional Custom Name:</strong> Assign a site-friendly name (e.g., <code>Lobby_ACS_EAP5D5Q</code>) before unlocking live telemetry.</li>
+      </ul>
+      <div class="tip-box"><strong>BLE Rotation Anytime:</strong> You can rotate admin credentials later via Bluetooth from <code>System → Admin Login &amp; Password (BLE)</code>.</div>
+    </div>
+    <div class="shot-wrap"><img src="guide_assets/02_security_setup.png" alt="Mandatory Security Setup Screen"></div>
+  </div>
+
+  <div class="foot"><span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span><span>Page 2 of 6</span></div>
+</section>
+
+<!-- PAGE 3: MONITOR & LIVE PORT DETAIL -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>02. Live Monitor &amp; Per-Port Diagnostics</h2>
+    <span class="tag">Monitor Tab</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap"><img src="guide_assets/03_monitor_dashboard.png" alt="Monitor Dashboard Screen"></div>
+    <div class="guide-body">
+      <div class="step-num">Step 03 · Cabinet Overview</div>
+      <h3>Monitor Dashboard &amp; 1-Click Presets</h3>
+      <p>The primary screen provides an instant health summary of all 6 physical channels with color-coded left accent bars matching the hardware terminal plugs.</p>
+      <ul class="feat-list">
+        <li><strong>Status Banner &amp; Log Badge:</strong> Displays overall cabinet state and active logging interval (e.g., <code>5m log</code>).</li>
+        <li><strong>Sticky Controls:</strong> Toggle <strong>Maintenance</strong> (mutes external alerts during service while keeping local logging active) or <strong>Mute</strong> (silences the onboard buzzer).</li>
+        <li><strong>6 Live Channel Cards:</strong> <code>PWR IN</code> (V/A), <code>BAT MON</code> (V + SOH%), <code>LOCK SENSE</code> (DC/24VAC), <code>AC MON CT</code> (Amps only), <code>RELAY IN</code> (EOL), and <code>TEMP</code>.</li>
+        <li><strong>1-Click Cabinet Presets:</strong> Apply all nominal voltages and lock modes in one tap (<code>12V ENFORCER</code>, <code>24V Altronix</code>, <code>24VAC Strike</code>, <code>CCTV 12V</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Step 04 · Tap Any Channel Card</div>
+      <h3>Live Port Graph, Settings &amp; Black-Box</h3>
+      <p>Tapping any terminal card opens its dedicated real-time view combining live waveform telemetry with per-port configuration.</p>
+      <ul class="feat-list">
+        <li><strong>Real-Time Waveform:</strong> Rolling <code>10s / 1m</code> live SVG trace with <code>Pause / Resume</code>, threshold reference line, and live <code>MIN / AVG / MAX</code> readouts.</li>
+        <li><strong>Port-Specific Settings:</strong> Configure channel parameters directly below the graph — e.g., <code>LOCK SENSE</code> topology (<code>Always-On</code>, <code>Fail-Safe Maglock</code>, <code>Fail-Secure Strike</code>), <code>Auto DC/24VAC RMS</code>, and <code>FACP 0V Hold-Off</code>.</li>
+        <li><strong>Per-Port Black-Box Capture:</strong> Enable <code>Trigger Pre-Fault Dump</code>, <code>10 Hz Transient Burst</code>, and <code>30s / 60s</code> pre-fault window independently for each port.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap"><img src="guide_assets/04_port_detail.png" alt="Live Port Detail Screen"></div>
+  </div>
+
+  <div class="foot"><span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span><span>Page 3 of 6</span></div>
+</section>
+
+<!-- PAGE 4: BLACK-BOX EVENTS & FORENSICS -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>03. Black-Box Events &amp; 10 Hz Forensics</h2>
+    <span class="tag">Black-Box Tab</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap"><img src="guide_assets/05_blackbox_events.png" alt="Black-Box Events Screen"></div>
+    <div class="guide-body">
+      <div class="step-num">Step 05 · Pinned Filters &amp; Event Feed</div>
+      <h3>Black-Box Event History</h3>
+      <p>Review recorded power anomalies, FACP fire overrides, battery sags, and tamper events stored safely in onboard non-volatile Flash.</p>
+      <ul class="feat-list">
+        <li><strong>Pinned Filters:</strong> Both <strong>Period (Date &amp; Time)</strong> (<code>All Time</code>, <code>24h</code>, <code>7d</code>, <code>30d</code>, or <code>Custom From/To</code>) and <strong>Input Port</strong> (<code>All Ports</code>, <code>LOCK</code>, <code>PWR</code>, <code>BAT</code>, <code>AC</code>, <code>RELAY</code>) stay pinned at the top while scrolling.</li>
+        <li><strong>Export CSV:</strong> Tap <strong>Export CSV</strong> in the top bar to download timestamped multi-channel history directly to your phone.</li>
+        <li><strong>Drill-Down:</strong> Tap any event card to open its full 10 Hz oscillogram capture.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Step 06 · Root-Cause Forensics</div>
+      <h3>Event Detail &amp; Fault Oscillogram</h3>
+      <p>Eliminate finger-pointing between access control integrators, electricians, and IT with millisecond-level pre-fault evidence.</p>
+      <ul class="feat-list">
+        <li><strong>Root Cause Summary:</strong> Plain-English diagnosis explaining what triggered the event (e.g., <em>"Fire relay opened · V_LOCK dropped to 0.0 V"</em>).</li>
+        <li><strong>Dual-Zoom Oscillogram:</strong> Switch between <code>30s @ 1 Hz</code> pre-trigger context and <code>2s @ 10 Hz</code> high-resolution transient capture across <code>PWR IN</code>, <code>BAT MON</code>, and <code>LOCK SENSE</code>.</li>
+        <li><strong>Capture Metadata &amp; Export:</strong> Verifies <code>CRC32 OK</code> integrity and lets you tap <strong>Download 10 Hz Fault Dump (JSON)</strong> for RMA or compliance documentation.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap"><img src="guide_assets/06_event_detail.png" alt="Event Forensics Detail Screen"></div>
+  </div>
+
+  <div class="foot"><span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span><span>Page 4 of 6</span></div>
+</section>
+
+<!-- PAGE 5: NETWORK & MQTT -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>04. Network, NTP &amp; Open MQTT ($0)</h2>
+    <span class="tag">Network Tab</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap"><img src="guide_assets/07_network_cloud.png" alt="Network and Cloud Screen"></div>
+    <div class="guide-body">
+      <div class="step-num">Step 07 · Connectivity &amp; Integrations</div>
+      <h3>Network, Wi-Fi &amp; Forensic NTP</h3>
+      <p>All wired, wireless, time-sync, and telemetry integrations are consolidated under the dedicated <strong>Network</strong> tab.</p>
+      <ul class="feat-list">
+        <li><strong>Wired LAN (W5500 · Non-PoE):</strong> Choose <code>DHCP</code> (displays assigned IP &amp; MAC) or <code>Static IP</code> (IP, Subnet, Gateway, DNS).</li>
+        <li><strong>Wi-Fi Interface:</strong> Select <code>Off (LAN Only)</code> for strict corporate networks, <code>STA</code>, or <code>STA + AP</code> for field access.</li>
+        <li><strong>Forensic NTP:</strong> Configure primary NTP server and site timezone so every Black-Box dump has accurate timestamps.</li>
+        <li><strong>Integrations:</strong> Configure <code>Open MQTT ($0)</code>, toggle <code>SNMP v2c Traps</code> or <code>Mini-SaaS Webhooks</code>, and run <strong>Send Test Alert</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Step 08 · Free Local Telemetry</div>
+      <h3>Open MQTT ($0 Forever)</h3>
+      <p>Stream real-time cabinet telemetry to any local broker (Mosquitto, EMQX, Home Assistant, Zabbix, Node-RED) with zero cloud lock-in.</p>
+      <ul class="feat-list">
+        <li><strong>Broker Connection:</strong> Enter <code>Broker Host / IP</code>, numeric <code>Port</code> (e.g., <code>8883</code>), credentials, and custom <code>Topic Prefix</code>.</li>
+        <li><strong>Publish Cadence:</strong> Choose <code>60s</code>, <code>5m</code>, or <code>15m</code> heartbeat intervals (instant publish on any fault).</li>
+        <li><strong>Reliability Flags:</strong> Enable <code>TLS 1.3 Encryption</code>, <code>Retain Last State</code>, and <code>LWT (status: offline)</code> on power loss.</li>
+        <li><strong>Instant Verification:</strong> Tap <strong>Test Broker Publish</strong> to confirm QoS 1 delivery before leaving the site.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap"><img src="guide_assets/08_mqtt_config.png" alt="Open MQTT Configuration Screen"></div>
+  </div>
+
+  <div class="foot"><span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span><span>Page 5 of 6</span></div>
+</section>
+
+<!-- PAGE 6: SYSTEM & SIGNED OTA -->
+<section class="page inner">
+  <div class="top-stripe"></div>
+  <div class="page-head">
+    <h2>05. System Settings &amp; Signed OTA Updates</h2>
+    <span class="tag">System Tab</span>
+  </div>
+
+  <div class="guide-row">
+    <div class="shot-wrap"><img src="guide_assets/09_system_settings.png" alt="System Settings Screen"></div>
+    <div class="guide-body">
+      <div class="step-num">Step 09 · Device Management</div>
+      <h3>System, Retention &amp; Compliance</h3>
+      <p>Manage device identity, onboard history retention, security credentials, and compliance exports from one streamlined screen.</p>
+      <ul class="feat-list">
+        <li><strong>Device Identity &amp; BLE Access:</strong> Edit the <strong>Custom Device Name</strong> (preserving the hardware serial) or tap <strong>Admin Login &amp; Password (BLE)</strong> to rotate credentials via Bluetooth.</li>
+        <li><strong>Onboard History &amp; Retention:</strong> Select logging interval (<code>1m</code>, <code>5m</code>, <code>15m</code>, <code>60m</code>) with live retention calculation (e.g., <code>227.5d (~7.5m)</code>). Changing the interval highlights the <strong>Save</strong> button.</li>
+        <li><strong>Firmware &amp; Compliance:</strong> Launch signed OTA updates or preview <strong>NFPA 72 / TJC Audit Reports</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="guide-row rev">
+    <div class="guide-body">
+      <div class="step-num">Step 10 · Dual-Slot Firmware Safety</div>
+      <h3>Signed OTA &amp; 60s Auto-Rollback</h3>
+      <p>Keep field units up to date without risking bricked hardware in remote closets.</p>
+      <ul class="feat-list">
+        <li><strong>ECDSA P-256 + SHA-256:</strong> Every firmware image is cryptographically verified before writing to the inactive <code>OTA_1</code> partition.</li>
+        <li><strong>60s Auto-Rollback Guarantee:</strong> After rebooting into the new firmware, the bootloader monitors W5500/sensor health checks for 60 seconds. If checks fail, it automatically reverts to <code>OTA_0</code>.</li>
+        <li><strong>Safe Field Testing:</strong> Use <strong>Install Signed Update</strong> for production upgrades or <strong>Simulate Failed Boot</strong> in demo mode to verify rollback behavior.</li>
+      </ul>
+    </div>
+    <div class="shot-wrap"><img src="guide_assets/10_signed_ota.png" alt="Signed OTA Firmware Update Screen"></div>
+  </div>
+
+  <div class="foot"><span>PSULogger · Model PL-NET-1.0 · App User Guide v1.0</span><span>Page 6 of 6</span></div>
+</section>
+
+</body>
+</html>
