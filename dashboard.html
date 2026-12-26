@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Monitor Overview</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Field Scenario</span>
+        <h2 class="demo-panel__title">Live Telemetry</h2>
+        <p class="demo-panel__desc">Simulate cabinet events to test status banners and channel readings.</p>
+        <div class="demo-btn-group" id="demo-scenario-group">
+          <button type="button" class="demo-chip is-active" data-scenario="normal">Normal</button>
+          <button type="button" class="demo-chip" data-scenario="facp">FACP Fire</button>
+          <button type="button" class="demo-chip" data-scenario="sag">AC Sag</button>
+          <button type="button" class="demo-chip" data-scenario="lastgasp">Last-Gasp</button>
+        </div>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>5. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>6. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="ota" href="ota.html"><span>7. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger Monitor">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:44</span>
+        <span class="phone-notch__pill"></span>
+        <span id="notch-fw">v1.0.4</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__titles">
+          <h1 class="appbar__title" id="header-device-name">Lobby_ACS_EAP5D5Q</h1>
+          <p class="appbar__subtitle" id="header-device-serial">PL-NET-1.0_SN849102</p>
+        </div>
+        <div class="appbar__actions">
+          <button type="button" class="pill pill--button" id="maint-pill" aria-pressed="false">Maintenance</button>
+          <button type="button" class="pill pill--button" id="mute-pill" aria-pressed="false">Mute</button>
+        </div>
+      </header>
+
+      <div class="screen-scroll">
+        <div class="status-banner status-banner--ok" id="monitor-banner" role="status">
+          <div class="status-banner__lead">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="status-banner__text" id="monitor-banner-text">All 6 channels nominal</span>
+          </div>
+          <span class="pill" id="monitor-interval-pill">5m log</span>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Terminal Channels</h2>
+          <span style="font-size:11px;color:var(--text-muted);">Tap card for live graph</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <a href="port-detail.html?ch=pwr" class="telemetry-card" style="--channel-color: var(--accent-pwr);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">PWR IN</span>
+            </div>
+            <div class="telemetry-card__value" id="val-pwr">13.6 V</div>
+            <div class="telemetry-card__sub" id="sub-pwr">1.8 A · Float</div>
+          </a>
+
+          <a href="port-detail.html?ch=bat" class="telemetry-card" style="--channel-color: var(--accent-bat);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">BAT MON</span>
+            </div>
+            <div class="telemetry-card__value" id="val-bat">13.4 V</div>
+            <div class="telemetry-card__sub" id="sub-bat">SOH 96% · 0.02 dV/dt</div>
+          </a>
+
+          <a href="port-detail.html?ch=lock" class="telemetry-card" style="--channel-color: var(--accent-lock);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">LOCK SENSE</span>
+            </div>
+            <div class="telemetry-card__value" id="val-lock">12.1 V</div>
+            <div class="telemetry-card__sub" id="sub-lock">Fail-Safe · Auto</div>
+          </a>
+
+          <a href="port-detail.html?ch=ac" class="telemetry-card" style="--channel-color: var(--accent-ac);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">AC MON CT</span>
+            </div>
+            <div class="telemetry-card__value" id="val-ac">120.4 V</div>
+            <div class="telemetry-card__sub" id="sub-ac">0.48 A · Line OK</div>
+          </a>
+
+          <a href="port-detail.html?ch=relay" class="telemetry-card" style="--channel-color: var(--accent-relay);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">RELAY IN</span>
+            </div>
+            <div class="telemetry-card__value" id="val-relay">CLOSED</div>
+            <div class="telemetry-card__sub" id="sub-relay">2.2 kΩ EOL OK</div>
+          </a>
+
+          <a href="port-detail.html?ch=temp" class="telemetry-card" style="--channel-color: var(--accent-temp);">
+            <div class="telemetry-card__head">
+              <span class="telemetry-card__label">TEMP</span>
+            </div>
+            <div class="telemetry-card__value" id="val-temp">31.4 °C</div>
+            <div class="telemetry-card__sub" id="sub-temp">Enclosure Closed</div>
+          </a>
+        </div>
+
+        <div class="section-header" style="margin-top:4px;">
+          <h2 class="section-title">1-Click Cabinet Presets</h2>
+        </div>
+
+        <div class="preset-strip" id="preset-strip" role="group" aria-label="1-Click Cabinet Presets">
+          <button type="button" class="pill pill--button" data-preset="12V ENFORCER">12V ENFORCER</button>
+          <button type="button" class="pill pill--button" data-preset="24V Altronix">24V Altronix</button>
+          <button type="button" class="pill pill--button" data-preset="24VAC Strike">24VAC Strike</button>
+          <button type="button" class="pill pill--button" data-preset="CCTV 12V">CCTV 12V</button>
+        </div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Primary navigation">
+        <a href="dashboard.html" class="nav-tab is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Monitor</span>
+        </a>
+        <a href="blackbox.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>Black-Box</span>
+        </a>
+        <a href="network.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span>Network</span>
+        </a>
+        <a href="system.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      const maintBtn = document.getElementById('maint-pill');
+      const muteBtn = document.getElementById('mute-pill');
+
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+        const t = PSUStore.getScenarioTelemetry(s);
+
+        document.getElementById('header-device-name').textContent = device.customName || device.modelSerial;
+        document.getElementById('header-device-serial').textContent = device.modelSerial;
+        document.getElementById('notch-fw').textContent = s.firmwareVersion;
+        document.getElementById('monitor-interval-pill').textContent = s.loggingInterval + ' log';
+
+        const banner = document.getElementById('monitor-banner');
+        const bannerText = document.getElementById('monitor-banner-text');
+        if (s.maintenanceMode) {
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = 'Maintenance Mode · Cloud alerts suppressed';
+        } else {
+          banner.className = 'status-banner status-banner--' + t.bannerLevel;
+          bannerText.textContent = t.bannerText;
+        }
+
+        ['pwr', 'bat', 'lock', 'ac', 'relay', 'temp'].forEach((ch) => {
+          document.getElementById('val-' + ch).textContent = t[ch].value;
+          document.getElementById('sub-' + ch).textContent = t[ch].sub;
+        });
+
+        maintBtn.classList.toggle('is-active', s.maintenanceMode);
+        maintBtn.setAttribute('aria-pressed', String(s.maintenanceMode));
+
+        muteBtn.classList.toggle('is-active', s.alarmMuted);
+        muteBtn.setAttribute('aria-pressed', String(s.alarmMuted));
+
+        document.querySelectorAll('#preset-strip [data-preset]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.preset === device.preset);
+        });
+      }
+
+      maintBtn.addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        s.maintenanceMode = !s.maintenanceMode;
+        PSUStore.saveState(s);
+        render(s);
+        PSUStore.showToast(s.maintenanceMode ? 'Maintenance mode enabled' : 'Maintenance mode disabled');
+      });
+
+      muteBtn.addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        s.alarmMuted = !s.alarmMuted;
+        PSUStore.saveState(s);
+        render(s);
+        PSUStore.showToast(s.alarmMuted ? 'Buzzer muted for 15 min' : 'Buzzer unmuted');
+      });
+
+      document.querySelectorAll('#preset-strip [data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          const s = PSUStore.updateActiveDevice({ preset });
+          if (preset.includes('24')) {
+            s.inputs.pwrNominal = preset === '24VAC Strike' ? '24V AC' : '24V DC';
+            s.inputs.batChemistry = '24V SLA';
+          } else {
+            s.inputs.pwrNominal = '12V DC';
+            s.inputs.batChemistry = '12V SLA';
+          }
+          PSUStore.saveState(s);
+          render(s);
+          PSUStore.showToast(`Applied preset: ${preset}`);
+        });
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('dashboard');
+      render();
+    })();
+  </script>
+</body>
+</html>

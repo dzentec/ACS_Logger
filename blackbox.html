@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Black-Box Events &amp; Retention</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Black-Box Forensics</span>
+        <h2 class="demo-panel__title">Events &amp; Retention</h2>
+        <p class="demo-panel__desc">Filter stored fault events by type or terminal port, and tap any event card to inspect its 10 Hz oscillogram.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="blackbox" href="blackbox.html"><span>4. Black-Box &amp; Events</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="network" href="network.html"><span>5. Network &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>6. System &amp; OTA</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger Black-Box">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:46</span>
+        <span class="phone-notch__pill"></span>
+        <span>Offline Log</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__titles">
+          <h1 class="appbar__title">Black-Box &amp; Events</h1>
+          <p class="appbar__subtitle" id="bb-device-sub">PL-NET-1.0_SN849102</p>
+        </div>
+        <button type="button" class="pill pill--button" id="export-csv-btn">Export CSV</button>
+      </header>
+
+      <!-- Pinned Filters -->
+      <div style="padding:12px var(--space-5);background:var(--bg-app);border-bottom:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px;flex-shrink:0;">
+        <!-- Period (Date & Time) Filter -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <span class="section-title">Period (Date &amp; Time)</span>
+          <div class="filter-chips" id="period-filters" role="group" aria-label="Period filter">
+            <button type="button" class="pill pill--button is-active" data-period="all">All Time</button>
+            <button type="button" class="pill pill--button" data-period="24h">24h</button>
+            <button type="button" class="pill pill--button" data-period="7d">7d</button>
+            <button type="button" class="pill pill--button" data-period="30d">30d</button>
+            <button type="button" class="pill pill--button" data-period="custom">Custom</button>
+          </div>
+          <div id="custom-range-box" style="display:none;flex-direction:column;gap:8px;margin-top:2px;">
+            <div class="field">
+              <label class="field__label" for="dt-from">From</label>
+              <input id="dt-from" class="input" type="datetime-local" value="2026-12-17T00:00" style="font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box;" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="dt-to">To</label>
+              <input id="dt-to" class="input" type="datetime-local" value="2026-12-25T23:59" style="font-size:12px;padding:8px 10px;width:100%;box-sizing:border-box;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Port / Input Filter -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <span class="section-title">Filter by Input Port</span>
+          <div class="filter-chips" id="port-filters" role="group" aria-label="Port filter">
+            <button type="button" class="pill pill--button is-active" data-port="all">All Ports</button>
+            <button type="button" class="pill pill--button" data-port="LOCK SENSE">LOCK</button>
+            <button type="button" class="pill pill--button" data-port="PWR IN">PWR</button>
+            <button type="button" class="pill pill--button" data-port="BAT MON">BAT</button>
+            <button type="button" class="pill pill--button" data-port="AC MON CT">AC</button>
+            <button type="button" class="pill pill--button" data-port="RELAY IN">RELAY</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen-scroll">
+
+        <div class="section-header">
+          <h2 class="section-title">Recorded Events</h2>
+          <span id="ev-count" style="font-size:11px;color:var(--text-muted);">4 events · tap for oscillogram</span>
+        </div>
+
+        <div id="event-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <nav class="navigation-bar" aria-label="Primary navigation">
+        <a href="dashboard.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>Monitor</span>
+        </a>
+        <a href="blackbox.html" class="nav-tab is-active" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span>Black-Box</span>
+        </a>
+        <a href="network.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+          </svg>
+          <span>Network</span>
+        </a>
+        <a href="system.html" class="nav-tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>System</span>
+        </a>
+      </nav>
+
+      <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      let portFilter = 'all';
+      let periodFilter = 'all';
+      const NOW_MS = new Date('2026-12-25T09:00:00').getTime();
+
+      const EVENTS = [
+        {
+          id: 'facp',
+          ts: '2026-12-25T08:14:22',
+          title: 'FACP Hold-Off Triggered',
+          sub: 'Today · 08:14:22 · V_LOCK 0.0 V',
+          type: 'lock',
+          port: 'LOCK SENSE',
+          color: 'var(--accent-lock)',
+          pill: 'LOCK',
+          pillClass: 'pill--warn'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-24T22:41:09',
+          title: 'AC Mains Brownout (98V)',
+          sub: 'Yesterday · 22:41:09 · BAT -0.18 dV/dt',
+          type: 'sag',
+          port: 'PWR IN',
+          color: 'var(--accent-pwr)',
+          pill: 'SAG',
+          pillClass: 'pill--alert'
+        },
+        {
+          id: 'lastgasp',
+          ts: '2026-12-19T03:12:55',
+          title: 'Supercap Last-Gasp Flush',
+          sub: 'Dec 19 · 03:12:55 · CRC32 Verified',
+          type: 'outage',
+          port: 'BAT MON',
+          color: 'var(--accent-bat)',
+          pill: 'OK',
+          pillClass: 'pill--configured'
+        },
+        {
+          id: 'tamper',
+          ts: '2026-12-17T19:05:11',
+          title: 'Cabinet Door Tamper Open',
+          sub: 'Dec 17 · 19:05:11 · 2.2 kΩ EOL Open',
+          type: 'tamper',
+          port: 'RELAY IN',
+          color: 'var(--accent-relay)',
+          pill: 'TAMPER',
+          pillClass: 'pill--alert'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-17T14:22:08',
+          title: 'Lock Inrush Sag (9.4V · 180ms)',
+          sub: 'Dec 17 · 14:22:08 · Strike Coil Draw',
+          type: 'sag',
+          port: 'LOCK SENSE',
+          color: 'var(--accent-lock)',
+          pill: 'SAG',
+          pillClass: 'pill--warn'
+        },
+        {
+          id: 'facp',
+          ts: '2026-12-16T16:40:12',
+          title: 'ACM8 PTC Trip Recovered',
+          sub: 'Dec 16 · 16:40:12 · V_LOCK Restored 12.1V',
+          type: 'lock',
+          port: 'LOCK SENSE',
+          color: 'var(--accent-lock)',
+          pill: 'OK',
+          pillClass: 'pill--configured'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-16T11:09:44',
+          title: 'AC Line Over-Current (1.85A)',
+          sub: 'Dec 16 · 11:09:44 · CT Peak Alert',
+          type: 'sag',
+          port: 'AC MON CT',
+          color: 'var(--accent-ac)',
+          pill: 'CT',
+          pillClass: 'pill--warn'
+        },
+        {
+          id: 'lastgasp',
+          ts: '2026-12-15T23:51:03',
+          title: 'Battery Float Drop (12.6V)',
+          sub: 'Dec 15 · 23:51:03 · SOH 89%',
+          type: 'outage',
+          port: 'BAT MON',
+          color: 'var(--accent-bat)',
+          pill: 'BAT',
+          pillClass: 'pill--warn'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-15T07:18:30',
+          title: 'V_BUS Under-Voltage (11.1V)',
+          sub: 'Dec 15 · 07:18:30 · 420ms Dip',
+          type: 'sag',
+          port: 'PWR IN',
+          color: 'var(--accent-pwr)',
+          pill: 'SAG',
+          pillClass: 'pill--alert'
+        },
+        {
+          id: 'tamper',
+          ts: '2026-12-14T18:02:19',
+          title: 'AC Fail Relay Opened',
+          sub: 'Dec 14 · 18:02:19 · Hold-Off 60s Expired',
+          type: 'tamper',
+          port: 'RELAY IN',
+          color: 'var(--accent-relay)',
+          pill: 'RELAY',
+          pillClass: 'pill--warn'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-14T18:01:19',
+          title: 'AC Mains Lost (0.00A)',
+          sub: 'Dec 14 · 18:01:19 · Breaker Tripped',
+          type: 'outage',
+          port: 'AC MON CT',
+          color: 'var(--accent-ac)',
+          pill: 'OUTAGE',
+          pillClass: 'pill--alert'
+        },
+        {
+          id: 'facp',
+          ts: '2026-12-13T10:00:00',
+          title: 'Fire Drill FACP Test (45s)',
+          sub: 'Dec 13 · 10:00:00 · NFPA 72 Logged',
+          type: 'lock',
+          port: 'LOCK SENSE',
+          color: 'var(--accent-lock)',
+          pill: 'FAI',
+          pillClass: 'pill--configured'
+        },
+        {
+          id: 'lastgasp',
+          ts: '2026-12-12T02:00:00',
+          title: 'SLA Battery Self-Test Pass',
+          sub: 'Dec 12 · 02:00:00 · dV/dt -0.03 V/m',
+          type: 'outage',
+          port: 'BAT MON',
+          color: 'var(--accent-bat)',
+          pill: 'OK',
+          pillClass: 'pill--configured'
+        },
+        {
+          id: 'sag',
+          ts: '2026-12-11T15:33:47',
+          title: 'PSU Rail Ripple Spike (+0.9V)',
+          sub: 'Dec 11 · 15:33:47 · Filter Cap Check',
+          type: 'sag',
+          port: 'PWR IN',
+          color: 'var(--accent-pwr)',
+          pill: 'WARN',
+          pillClass: 'pill--warn'
+        }
+      ];
+
+      function matchesPeriod(evTs) {
+        if (periodFilter === 'all') return true;
+        const ms = new Date(evTs).getTime();
+        if (periodFilter === '24h') return (NOW_MS - ms) <= 24 * 3600 * 1000;
+        if (periodFilter === '7d') return (NOW_MS - ms) <= 7 * 24 * 3600 * 1000;
+        if (periodFilter === '30d') return (NOW_MS - ms) <= 30 * 24 * 3600 * 1000;
+        if (periodFilter === 'custom') {
+          const fromVal = document.getElementById('dt-from').value;
+          const toVal = document.getElementById('dt-to').value;
+          const fromMs = fromVal ? new Date(fromVal).getTime() : -Infinity;
+          const toMs = toVal ? new Date(toVal).getTime() : Infinity;
+          return ms >= fromMs && ms <= toMs;
+        }
+        return true;
+      }
+
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+
+        document.getElementById('bb-device-sub').textContent = (device.customName || device.modelSerial) + ' · ' + device.modelSerial;
+        document.getElementById('custom-range-box').style.display = periodFilter === 'custom' ? 'flex' : 'none';
+
+        const filtered = EVENTS.filter((ev) => (portFilter === 'all' || ev.port === portFilter) && matchesPeriod(ev.ts));
+
+        document.getElementById('ev-count').textContent = `${filtered.length} event${filtered.length === 1 ? '' : 's'} · tap for oscillogram`;
+        const listEl = document.getElementById('event-list');
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-secondary);font-size:13px;">No recorded events match these filters.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((ev) => `
+          <a href="event-detail.html?id=${ev.id}" class="card card--interactive" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-left:3px solid ${ev.color};">
+            <div style="min-width:0;">
+              <div style="font-size:14px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${PSUStore.escapeHtml(ev.title)}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${PSUStore.escapeHtml(ev.sub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span class="pill ${ev.pillClass}">${ev.pill}</span>
+              <span style="color:var(--text-muted);">→</span>
+            </div>
+          </a>
+        `).join('');
+      }
+
+      document.querySelectorAll('#period-filters [data-period]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          periodFilter = btn.dataset.period;
+          document.querySelectorAll('#period-filters [data-period]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          render();
+        });
+      });
+
+      document.getElementById('dt-from').addEventListener('change', () => render());
+      document.getElementById('dt-to').addEventListener('change', () => render());
+
+      document.querySelectorAll('#port-filters [data-port]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          portFilter = btn.dataset.port;
+          document.querySelectorAll('#port-filters [data-port]').forEach((b) => b.classList.toggle('is-active', b === btn));
+          render();
+        });
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const s = PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+        const csv = [
+          'timestamp,device_id,v_bus,v_lock,v_bat,ac_ct_a,temp_c,relay_eol,event',
+          `2026-12-25T00:45:00Z,${device.modelSerial},13.6,12.1,13.4,0.48,31.4,OK,NOMINAL`,
+          `2026-12-24T08:14:22Z,${device.modelSerial},13.5,0.0,13.4,0.41,31.8,OPEN,FACP_HOLD_OFF`
+        ].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${device.modelSerial}_history.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        PSUStore.showToast(`Exported ${device.modelSerial}_history.csv`);
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('blackbox');
+      render();
+    })();
+  </script>
+</body>
+</html>

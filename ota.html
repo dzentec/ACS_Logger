@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSULogger — Signed OTA Firmware Update</title>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+</head>
+<body>
+  <div class="demo-stage">
+    <aside class="demo-sidebar" aria-label="Demo controls">
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Firmware Safety</span>
+        <h2 class="demo-panel__title">Signed OTA + Rollback</h2>
+        <p class="demo-panel__desc">Test normal ECDSA-signed OTA installation or simulate a failed boot to trigger the 60s auto-rollback.</p>
+        <div class="demo-btn-group">
+          <button type="button" class="demo-chip demo-chip--danger" id="demo-reset-btn">Reset Demo</button>
+        </div>
+      </div>
+
+      <div class="demo-panel">
+        <span class="demo-panel__eyebrow">Screens</span>
+        <nav class="demo-nav-links" aria-label="Mockup pages">
+          <a class="demo-nav-link" data-page="scan" href="index.html"><span>1. Device Scan</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="setup" href="setup-credentials.html"><span>2. First-Time Setup</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="dashboard" href="dashboard.html"><span>3. Monitor Overview</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="blackbox" href="blackbox.html"><span>5. Black-Box &amp; Logging</span><span>→</span></a>
+          <a class="demo-nav-link" data-page="system" href="system.html"><span>6. System &amp; Cloud</span><span>→</span></a>
+          <a class="demo-nav-link is-active" data-page="ota" href="ota.html"><span>7. Signed OTA Update</span><span>→</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="phone-frame" aria-label="PSULogger Signed OTA">
+      <div class="phone-notch" aria-hidden="true">
+        <span>09:48</span>
+        <span class="phone-notch__pill"></span>
+        <span>OTA_1 Ready</span>
+      </div>
+
+      <header class="appbar">
+        <div class="appbar__left">
+          <a href="system.html" class="appbar__back" aria-label="Back to System">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </a>
+          <div class="appbar__titles">
+            <h1 class="appbar__title">Signed OTA Update</h1>
+            <p class="appbar__subtitle" id="ota-device-sub">PL-NET-1.0_SN849102</p>
+          </div>
+        </div>
+        <span class="pill pill--configured">ECDSA P-256</span>
+      </header>
+
+      <div class="screen-scroll">
+        <div class="status-banner status-banner--info" id="ota-banner" role="status">
+          <div class="status-banner__lead">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="status-banner__text" id="ota-banner-text">Update v1.1.0 verified &amp; ready</span>
+          </div>
+        </div>
+
+        <!-- Version Card -->
+        <section class="card" style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Current</div>
+            <div id="ota-current-ver" style="font-family:var(--font-mono);font-size:18px;font-weight:700;margin-top:2px;">v1.0.4</div>
+          </div>
+          <span style="color:var(--text-muted);font-size:18px;">→</span>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Target</div>
+            <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--status-ok);margin-top:2px;">v1.1.0</div>
+          </div>
+        </section>
+
+        <!-- 60s Auto-Rollback Safety Guarantee -->
+        <section class="card" style="border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.06);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:14px;color:#6EE7B7;">60s Auto-Rollback Guarantee</strong>
+            <span class="pill pill--configured">Dual-Slot</span>
+          </div>
+          <p style="margin:0;font-size:12px;color:var(--text-secondary);line-height:1.5;">
+            Signature (ECDSA + SHA-256) is verified before flashing <code style="font-family:var(--font-mono);">OTA_1</code>. If post-boot health checks fail within 60s, the bootloader automatically reverts to <code style="font-family:var(--font-mono);">OTA_0</code>.
+          </p>
+        </section>
+
+        <!-- Release Notes -->
+        <section class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;font-weight:700;">Release Notes · v1.1.0</div>
+          <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--text-secondary);display:flex;flex-direction:column;gap:5px;">
+            <li>Improved 24VAC strike zero-crossing detection</li>
+            <li>Faster 10 Hz LittleFS ring-buffer commit on brownout</li>
+            <li>Added SNMP v2c trap OIDs for FACP Hold-Off</li>
+          </ul>
+        </section>
+
+        <!-- Progress Panel -->
+        <section class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span id="ota-stage-label" style="font-weight:600;">Idle — ready to flash</span>
+            <span id="ota-pct-label" style="font-family:var(--font-mono);color:var(--text-secondary);">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="ota-progress-bar"></div>
+          </div>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" class="btn btn--primary btn--full" id="start-ota-btn">Install Signed Update (v1.1.0)</button>
+          <button type="button" class="btn btn--danger btn--full" id="sim-fail-btn">Simulate Failed Boot (Auto-Rollback)</button>
+        </div>
+      </div>
+
+      <div class="toast toast--no-nav" id="app-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="scripts/store.js"></script>
+  <script>
+    (function () {
+      let running = false;
+      const bar = document.getElementById('ota-progress-bar');
+      const stageLabel = document.getElementById('ota-stage-label');
+      const pctLabel = document.getElementById('ota-pct-label');
+      const banner = document.getElementById('ota-banner');
+      const bannerText = document.getElementById('ota-banner-text');
+      const currentVerEl = document.getElementById('ota-current-ver');
+      const installBtn = document.getElementById('start-ota-btn');
+      const failBtn = document.getElementById('sim-fail-btn');
+
+      function render(state) {
+        const s = state || PSUStore.loadState();
+        const device = PSUStore.getActiveDevice(s);
+        document.getElementById('ota-device-sub').textContent = (device.customName || device.modelSerial) + ' · ' + device.modelSerial;
+        currentVerEl.textContent = s.firmwareVersion;
+        if (s.firmwareVersion === 'v1.1.0' && !running) {
+          banner.className = 'status-banner status-banner--ok';
+          bannerText.textContent = 'Running signed firmware v1.1.0';
+          installBtn.textContent = 'Re-flash Signed v1.1.0';
+        } else if (!running) {
+          banner.className = 'status-banner status-banner--info';
+          bannerText.textContent = 'Update v1.1.0 verified & ready';
+          installBtn.textContent = 'Install Signed Update (v1.1.0)';
+          stageLabel.textContent = 'Idle — ready to flash';
+          pctLabel.textContent = '0%';
+          bar.style.width = '0%';
+          bar.style.background = 'var(--accent-ac)';
+        }
+      }
+
+      function runSequence(steps, onDone) {
+        running = true;
+        installBtn.disabled = true;
+        failBtn.disabled = true;
+        let idx = 0;
+
+        function nextStep() {
+          if (idx >= steps.length) {
+            running = false;
+            installBtn.disabled = false;
+            failBtn.disabled = false;
+            onDone();
+            return;
+          }
+          const step = steps[idx++];
+          stageLabel.textContent = step.label;
+          pctLabel.textContent = step.pct + '%';
+          bar.style.width = step.pct + '%';
+          bar.style.background = step.color || 'var(--accent-ac)';
+          if (step.bannerLevel) {
+            banner.className = 'status-banner status-banner--' + step.bannerLevel;
+            bannerText.textContent = step.bannerText;
+          }
+          setTimeout(nextStep, step.delay);
+        }
+        nextStep();
+      }
+
+      installBtn.addEventListener('click', () => {
+        if (running) return;
+        runSequence(
+          [
+            { pct: 20, label: 'Downloading signed image (1.42 MB)…', delay: 550, bannerLevel: 'info', bannerText: 'Downloading v1.1.0 over TLS…' },
+            { pct: 45, label: 'Verifying ECDSA P-256 + SHA-256…', delay: 600 },
+            { pct: 72, label: 'Writing OTA_1 partition…', delay: 650 },
+            { pct: 90, label: 'Rebooting & 60s Health Check…', delay: 750, bannerLevel: 'warn', bannerText: 'Watchdog armed · 60s health check' },
+            { pct: 100, label: 'Complete! OTA_1 marked valid.', delay: 400, color: 'var(--status-ok)', bannerLevel: 'ok', bannerText: 'Firmware v1.1.0 active & verified' }
+          ],
+          () => {
+            const s = PSUStore.loadState();
+            s.firmwareVersion = 'v1.1.0';
+            PSUStore.saveState(s);
+            PSUStore.updateActiveDevice({ firmware: 'v1.1.0' });
+            render();
+            PSUStore.showToast('OTA complete — v1.1.0 active');
+          }
+        );
+      });
+
+      failBtn.addEventListener('click', () => {
+        if (running) return;
+        runSequence(
+          [
+            { pct: 30, label: 'Writing OTA_1 partition…', delay: 500, bannerLevel: 'info', bannerText: 'Flashing test image to OTA_1…' },
+            { pct: 75, label: 'Booting OTA_1 · 60s Health Check…', delay: 650, bannerLevel: 'warn', bannerText: 'Waiting for W5500 & sensor heartbeat…' },
+            { pct: 85, label: 'Health check timeout — Rolling back!', delay: 750, color: 'var(--status-danger)', bannerLevel: 'danger', bannerText: 'Boot failed · Reverting to OTA_0' },
+            { pct: 100, label: 'Rolled back safely to v1.0.4 (OTA_0)', delay: 450, color: 'var(--status-warn)', bannerLevel: 'warn', bannerText: 'Auto-Rollback complete · v1.0.4 restored' }
+          ],
+          () => {
+            const s = PSUStore.loadState();
+            s.firmwareVersion = 'v1.0.4';
+            PSUStore.saveState(s);
+            PSUStore.updateActiveDevice({ firmware: 'v1.0.4' });
+            render();
+            PSUStore.showToast('Auto-Rollback restored v1.0.4');
+          }
+        );
+      });
+
+      window.onStoreUpdate = render;
+      PSUStore.bindCommonSidebar('ota');
+      render();
+    })();
+  </script>
+</body>
+</html>
