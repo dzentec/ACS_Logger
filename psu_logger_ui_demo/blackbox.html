@@ -52,12 +52,12 @@
         <!-- Period (Date & Time) Filter -->
         <div style="display:flex;flex-direction:column;gap:6px;">
           <span class="section-title">Period (Date &amp; Time)</span>
-          <div class="filter-chips" id="period-filters" role="group" aria-label="Period filter">
-            <button type="button" class="pill pill--button is-active" data-period="all">All Time</button>
-            <button type="button" class="pill pill--button" data-period="24h">24h</button>
-            <button type="button" class="pill pill--button" data-period="7d">7d</button>
-            <button type="button" class="pill pill--button" data-period="30d">30d</button>
-            <button type="button" class="pill pill--button" data-period="custom">Custom</button>
+          <div id="period-filters" role="group" aria-label="Period filter" style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:6px;">
+            <button type="button" class="pill pill--button is-active" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-period="all">All Time</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-period="24h">24h</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-period="7d">7d</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-period="30d">30d</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-period="custom">Custom</button>
           </div>
           <div id="custom-range-box" style="display:none;flex-direction:column;gap:8px;margin-top:2px;">
             <div class="field">
@@ -74,13 +74,13 @@
         <!-- Port / Input Filter -->
         <div style="display:flex;flex-direction:column;gap:6px;">
           <span class="section-title">Filter by Input Port</span>
-          <div class="filter-chips" id="port-filters" role="group" aria-label="Port filter">
-            <button type="button" class="pill pill--button is-active" data-port="all">All Ports</button>
-            <button type="button" class="pill pill--button" data-port="LOCK SENSE">LOCK</button>
-            <button type="button" class="pill pill--button" data-port="PWR IN">PWR</button>
-            <button type="button" class="pill pill--button" data-port="BAT MON">BAT</button>
-            <button type="button" class="pill pill--button" data-port="AC MON CT">AC</button>
-            <button type="button" class="pill pill--button" data-port="RELAY IN">RELAY</button>
+          <div id="port-filters" role="group" aria-label="Port filter" style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:6px;">
+            <button type="button" class="pill pill--button is-active" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="all">All</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="LOCK SENSE">LOCK</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="PWR IN">PWR</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="BAT MON">BAT</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="AC MON CT">AC</button>
+            <button type="button" class="pill pill--button" style="width:100%;justify-content:center;border-radius:4px;padding:5px 4px;min-height:30px;white-space:nowrap;" data-port="RELAY IN">RELAY</button>
           </div>
         </div>
       </div>
